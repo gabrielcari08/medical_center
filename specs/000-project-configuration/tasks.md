@@ -15,9 +15,9 @@
 - **Files to create/modify:** `.gitignore`
 - **Depends on:** None
 
-- [ ] Ignore the local `.env` file and local environment variants.
-- [ ] Ignore Python caches, pytest cache, and local runtime output.
-- [ ] Keep `.env.example` trackable.
+- [x] Ignore the local `.env` file and local environment variants.
+- [x] Ignore Python caches, pytest cache, and local runtime output.
+- [x] Keep `.env.example` trackable.
 
 **Done when:** `git check-ignore -v .env` reports a matching ignore rule, while `git check-ignore -v .env.example` reports no match.
 
@@ -28,10 +28,10 @@
 - **Files to create/modify:** `.env.example`
 - **Depends on:** T01
 
-- [ ] Add `POSTGRES_USER`, `POSTGRES_PASSWORD`, and `POSTGRES_DB`.
-- [ ] Add user and password variables for authentication, users, and doctors.
-- [ ] Use obvious `change_me_...` placeholders for every secret.
-- [ ] Keep database names out of the template; they remain fixed by project convention.
+- [x] Add `POSTGRES_USER`, `POSTGRES_PASSWORD`, and `POSTGRES_DB`.
+- [x] Add user and password variables for authentication, users, and doctors.
+- [x] Use obvious `change_me_...` placeholders for every secret.
+- [x] Keep database names out of the template; they remain fixed by project convention.
 
 **Done when:** Searching `.env.example` finds all nine required variables and every secret assignment starts with `change_me_`.
 
