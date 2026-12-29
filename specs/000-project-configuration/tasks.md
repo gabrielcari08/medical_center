@@ -42,10 +42,10 @@
 - **Files to create/modify:** `pyproject.toml`
 - **Depends on:** None
 
-- [ ] Configure Ruff for Python tooling files created in this phase.
-- [ ] Configure pytest for `tests/infrastructure`.
-- [ ] Register the `integration` marker.
-- [ ] Keep the file tooling-only; do not add FastAPI, SQLAlchemy, or frontend dependencies.
+- [x] Configure Ruff for Python tooling files created in this phase.
+- [x] Configure pytest for `tests/infrastructure`.
+- [x] Register the `integration` marker.
+- [x] Keep the file tooling-only; do not add FastAPI, SQLAlchemy, or frontend dependencies.
 
 **Done when:** `python -c "import tomllib; tomllib.load(open('pyproject.toml', 'rb'))"` exits with code `0`, and `pytest --markers` lists `integration`.
 
@@ -56,11 +56,11 @@
 - **Files to create/modify:** `tests/infrastructure/test_environment_contract.py`
 - **Depends on:** T01, T02, T03
 
-- [ ] Assert that `.env.example` contains every required variable.
-- [ ] Assert that every template secret is a placeholder.
-- [ ] Assert the agreed non-secret defaults for usernames and maintenance database.
-- [ ] Assert that `.env` is ignored and `.env.example` is not ignored.
-- [ ] Run the tests without Docker.
+- [x] Assert that `.env.example` contains every required variable.
+- [x] Assert that every template secret is a placeholder.
+- [x] Assert the agreed non-secret defaults for usernames and maintenance database.
+- [x] Assert that `.env` is ignored and `.env.example` is not ignored.
+- [x] Run the tests without Docker.
 
 **Done when:** `pytest tests/infrastructure/test_environment_contract.py -q` passes.
 
