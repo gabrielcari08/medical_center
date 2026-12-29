@@ -201,13 +201,13 @@
 - **Files to create/modify:** `scripts/start.py`, `tests/infrastructure/test_startup_script.py`
 - **Depends on:** T12
 
-- [ ] Track whether the current attempt started Compose resources.
-- [ ] On startup or readiness failure, run Compose `down` without `--volumes`.
-- [ ] Preserve the `postgres_data` volume during failure cleanup.
-- [ ] Use exit code `2` for preflight failures, `3` for startup/readiness failures, and `1` for unexpected failures.
-- [ ] Ensure cleanup failure does not mask the original failure category.
-- [ ] Perform no automatic retry.
-- [ ] Add unit tests for timeout cleanup, early-exit cleanup, exit codes, and single-attempt behavior.
+- [x] Track whether the current attempt started Compose resources.
+- [x] On startup or readiness failure, run Compose `down` without `--volumes`.
+- [x] Preserve the `postgres_data` volume during failure cleanup.
+- [x] Use exit code `2` for preflight failures, `3` for startup/readiness failures, and `1` for unexpected failures.
+- [x] Ensure cleanup failure does not mask the original failure category.
+- [x] Perform no automatic retry.
+- [x] Add unit tests for timeout cleanup, early-exit cleanup, exit codes, and single-attempt behavior.
 
 **Done when:** `pytest tests/infrastructure/test_startup_script.py -q -k "cleanup or timeout or early_exit"` passes, and the fake runner shows `down` without `--volumes` after exactly one Compose up attempt.
 

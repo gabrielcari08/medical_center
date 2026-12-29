@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 import re
 import subprocess
+import sys
 import time
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, field
@@ -440,3 +441,61 @@ def wait_for_postgres_healthy(
                 f"PostgreSQL did not become healthy within {timeout_seconds:g} seconds"
             )
         sleep(min(poll_interval_seconds, remaining))
+
+
+def cleanup_failed_attempt(config: BootstrapConfig, runner: CommandRunner) -> None:
+    """Detiene los recursos del intento sin eliminar el volumen persistente."""
+    command = _compose_command(config, "down")
+    try:
+        result = runner.run(command)
+    except Exception as error:
+        print(
+            f"Warning: cleanup failed ({type(error).__name__}); PostgreSQL resources may remain",
+            file=sys.stderr,
+        )
+        return
+
+    if result.return_code != 0:
+        print(
+            f"Warning: cleanup failed with exit code {result.return_code}; "
+            "PostgreSQL resources may remain",
+            file=sys.stderr,
+        )
+
+
+def start_base_environment(
+    config: BootstrapConfig,
+    runner: CommandRunner,
+    timeout_seconds: float = 60,
+    poll_interval_seconds: float = 1,
+    clock: Callable[[], float] = time.monotonic,
+    sleep: Callable[[float], None] = time.sleep,
+) -> int:
+    """Ejecuta el arranque completo y devuelve el código de salida documentado."""
+    compose_attempted = False
+    try:
+        ensure_prerequisites(config, runner)
+        compose_attempted = True
+        compose_up_postgres(config, runner)
+        wait_for_postgres_healthy(
+            config,
+            runner,
+            timeout_seconds=timeout_seconds,
+            poll_interval_seconds=poll_interval_seconds,
+            clock=clock,
+            sleep=sleep,
+        )
+        return 0
+    except BootstrapError as error:
+        print(f"Error: {error}", file=sys.stderr)
+        if compose_attempted:
+            cleanup_failed_attempt(config, runner)
+        return error.exit_code
+    except Exception as error:
+        print(
+            f"Unexpected startup error: {type(error).__name__}",
+            file=sys.stderr,
+        )
+        if compose_attempted:
+            cleanup_failed_attempt(config, runner)
+        return 1

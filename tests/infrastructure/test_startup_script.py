@@ -27,6 +27,7 @@ from scripts.start import (
     compose_up_postgres,
     ensure_prerequisites,
     load_config,
+    start_base_environment,
     validate_config,
     wait_for_postgres_healthy,
 )
@@ -142,6 +143,32 @@ def expected_compose_command(
         str(config.env_file.resolve()),
         *arguments,
     )
+
+
+def base_start_responses(
+    config: BootstrapConfig,
+    *,
+    health_results: list[CommandResult],
+    up_result: CommandResult | None = None,
+    down_result: CommandResult | None = None,
+) -> dict[tuple[str, ...], list[CommandResult]]:
+    responses = {command: [result] for command, result in healthy_prerequisite_responses().items()}
+    responses[expected_compose_command(config, "up", "-d", "postgres")] = [
+        up_result if up_result is not None else CommandResult(0, "", "")
+    ]
+    responses[expected_compose_command(config, "ps", "--all", "--format", "json", "postgres")] = (
+        health_results
+    )
+    responses[expected_compose_command(config, "down")] = [
+        down_result if down_result is not None else CommandResult(0, "", "")
+    ]
+    return responses
+
+
+def assert_down_without_volumes(command: tuple[str, ...]) -> None:
+    assert command[-1] == "down"
+    assert "--volumes" not in command
+    assert "-v" not in command
 
 
 def write_env_file(path: Path, values: dict[str, str]) -> Path:
@@ -745,3 +772,241 @@ def test_health_accepts_json_array_output(tmp_path: Path) -> None:
 
     assert runner.calls == [health_command]
     assert clock.sleeps == []
+
+
+def test_cleanup_not_called_when_base_environment_becomes_healthy(
+    tmp_path: Path,
+) -> None:
+    config = make_config(tmp_path)
+    up_command = expected_compose_command(config, "up", "-d", "postgres")
+    down_command = expected_compose_command(config, "down")
+    health_results = [CommandResult(0, compose_ps_output(health="healthy"), "")]
+    runner = SequenceCommandRunner(
+        base_start_responses(config, health_results=health_results),
+    )
+    clock = FakeClock()
+
+    exit_code = start_base_environment(
+        config,
+        runner,
+        clock=clock.clock,
+        sleep=clock.sleep,
+    )
+
+    assert exit_code == 0
+    assert runner.calls.count(up_command) == 1
+    assert down_command not in runner.calls
+    assert clock.sleeps == []
+
+
+def test_timeout_cleanup_runs_down_without_volumes_after_one_up_attempt(
+    tmp_path: Path,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    config = make_config(tmp_path)
+    up_command = expected_compose_command(config, "up", "-d", "postgres")
+    down_command = expected_compose_command(config, "down")
+    health_command = expected_compose_command(
+        config,
+        "ps",
+        "--all",
+        "--format",
+        "json",
+        "postgres",
+    )
+    runner = SequenceCommandRunner(
+        base_start_responses(
+            config,
+            health_results=[CommandResult(0, compose_ps_output(), "")],
+        ),
+    )
+    clock = FakeClock()
+
+    exit_code = start_base_environment(
+        config,
+        runner,
+        clock=clock.clock,
+        sleep=clock.sleep,
+    )
+
+    assert exit_code == 3
+    assert clock.now == 60.0
+    assert clock.sleeps == [1.0] * 60
+    assert runner.calls.count(up_command) == 1
+    assert runner.calls.count(health_command) == 60
+    assert runner.calls.count(down_command) == 1
+    assert runner.calls[-1] == down_command
+    assert_down_without_volumes(down_command)
+    assert "within 60 seconds" in capsys.readouterr().err
+
+
+def test_early_exit_cleanup_runs_down_without_volumes_after_one_up_attempt(
+    tmp_path: Path,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    config = make_config(tmp_path)
+    up_command = expected_compose_command(config, "up", "-d", "postgres")
+    down_command = expected_compose_command(config, "down")
+    runner = SequenceCommandRunner(
+        base_start_responses(
+            config,
+            health_results=[
+                CommandResult(0, compose_ps_output(state="exited", health=""), ""),
+            ],
+        ),
+    )
+    clock = FakeClock()
+
+    exit_code = start_base_environment(
+        config,
+        runner,
+        clock=clock.clock,
+        sleep=clock.sleep,
+    )
+
+    assert exit_code == 3
+    assert runner.calls.count(up_command) == 1
+    assert runner.calls.count(down_command) == 1
+    assert runner.calls[-1] == down_command
+    assert_down_without_volumes(down_command)
+    assert clock.sleeps == []
+    assert "exited before becoming healthy" in capsys.readouterr().err
+
+
+def test_cleanup_failure_does_not_mask_early_exit_exit_code(
+    tmp_path: Path,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    config = make_config(tmp_path)
+    up_command = expected_compose_command(config, "up", "-d", "postgres")
+    down_command = expected_compose_command(config, "down")
+    runner = SequenceCommandRunner(
+        base_start_responses(
+            config,
+            health_results=[
+                CommandResult(0, compose_ps_output(state="exited", health=""), ""),
+            ],
+            down_result=CommandResult(1, "", "down failed"),
+        ),
+    )
+    clock = FakeClock()
+
+    exit_code = start_base_environment(
+        config,
+        runner,
+        clock=clock.clock,
+        sleep=clock.sleep,
+    )
+
+    assert exit_code == 3
+    assert runner.calls.count(up_command) == 1
+    assert runner.calls.count(down_command) == 1
+    assert runner.calls[-1] == down_command
+    assert_down_without_volumes(down_command)
+    error_output = capsys.readouterr().err
+    assert "exited before becoming healthy" in error_output
+    assert "cleanup failed with exit code 1" in error_output
+
+
+def test_cleanup_after_compose_up_failure_returns_3(
+    tmp_path: Path,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    config = make_config(tmp_path)
+    up_command = expected_compose_command(config, "up", "-d", "postgres")
+    down_command = expected_compose_command(config, "down")
+    health_command = expected_compose_command(
+        config,
+        "ps",
+        "--all",
+        "--format",
+        "json",
+        "postgres",
+    )
+    runner = SequenceCommandRunner(
+        base_start_responses(
+            config,
+            health_results=[CommandResult(0, compose_ps_output(health="healthy"), "")],
+            up_result=CommandResult(1, "", "compose failed"),
+        ),
+    )
+    clock = FakeClock()
+
+    exit_code = start_base_environment(
+        config,
+        runner,
+        clock=clock.clock,
+        sleep=clock.sleep,
+    )
+
+    assert exit_code == 3
+    assert runner.calls.count(up_command) == 1
+    assert runner.calls.count(down_command) == 1
+    assert runner.calls[-1] == down_command
+    assert_down_without_volumes(down_command)
+    assert health_command not in runner.calls
+    assert "Docker Compose failed to start PostgreSQL" in capsys.readouterr().err
+
+
+def test_cleanup_not_called_when_preflight_fails(tmp_path: Path) -> None:
+    config = make_config(tmp_path)
+    up_command = expected_compose_command(config, "up", "-d", "postgres")
+    down_command = expected_compose_command(config, "down")
+    responses = base_start_responses(
+        config,
+        health_results=[CommandResult(0, compose_ps_output(health="healthy"), "")],
+    )
+    responses[DOCKER_COMPOSE_CHECK_COMMAND] = [
+        CommandResult(1, "", "compose unavailable"),
+    ]
+    runner = SequenceCommandRunner(responses)
+    clock = FakeClock()
+
+    exit_code = start_base_environment(
+        config,
+        runner,
+        clock=clock.clock,
+        sleep=clock.sleep,
+    )
+
+    assert exit_code == 2
+    assert up_command not in runner.calls
+    assert down_command not in runner.calls
+    assert runner.calls == [
+        DOCKER_CLI_CHECK_COMMAND,
+        DOCKER_DAEMON_CHECK_COMMAND,
+        DOCKER_COMPOSE_CHECK_COMMAND,
+    ]
+
+
+def test_cleanup_after_unexpected_failure_returns_1(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    config = make_config(tmp_path)
+    up_command = expected_compose_command(config, "up", "-d", "postgres")
+    down_command = expected_compose_command(config, "down")
+    runner = SequenceCommandRunner(
+        base_start_responses(
+            config,
+            health_results=[CommandResult(0, compose_ps_output(health="healthy"), "")],
+        ),
+    )
+
+    def raise_unexpected(*args: object, **kwargs: object) -> None:
+        del args, kwargs
+        raise RuntimeError("canary-unexpected-secret")
+
+    monkeypatch.setattr("scripts.start.wait_for_postgres_healthy", raise_unexpected)
+
+    exit_code = start_base_environment(config, runner)
+
+    assert exit_code == 1
+    assert runner.calls.count(up_command) == 1
+    assert runner.calls.count(down_command) == 1
+    assert runner.calls[-1] == down_command
+    assert_down_without_volumes(down_command)
+    error_output = capsys.readouterr().err
+    assert "Unexpected startup error: RuntimeError" in error_output
+    assert "canary-unexpected-secret" not in error_output
