@@ -24,9 +24,11 @@ from scripts.start import (
     ReadinessError,
     StartupError,
     SubprocessCommandRunner,
+    cleanup_failed_attempt,
     compose_up_postgres,
     ensure_prerequisites,
     load_config,
+    main,
     start_base_environment,
     validate_config,
     wait_for_postgres_healthy,
@@ -43,6 +45,16 @@ VALID_VALUES = {
     "DOCTORS_DB_USER": "doctors_service",
     "DOCTORS_DB_PASSWORD": "doctors-test-password",
 }
+
+CANARY_PLACEHOLDER = "change_me_canary_secret"
+CANARY_VALUES = {
+    **VALID_VALUES,
+    "POSTGRES_PASSWORD": "canary-postgres-password-9f3a",
+    "AUTH_DB_PASSWORD": "canary-auth-password-4c7e",
+    "USERS_DB_PASSWORD": "canary-users-password-2d8b",
+    "DOCTORS_DB_PASSWORD": "canary-doctors-password-6a1f",
+}
+CANARY_SECRETS = tuple(CANARY_VALUES[variable_name] for variable_name in SECRET_VARIABLES)
 
 
 @dataclass
@@ -186,6 +198,11 @@ def load_values(tmp_path: Path, values: dict[str, str]) -> BootstrapConfig:
 def assert_no_secret_values_in(message: str) -> None:
     for variable_name in SECRET_VARIABLES:
         assert VALID_VALUES[variable_name] not in message
+
+
+def assert_no_canary_values_in(message: str) -> None:
+    for secret in CANARY_SECRETS:
+        assert secret not in message
 
 
 def test_config_loads_valid_environment_and_hides_secrets(tmp_path: Path) -> None:
@@ -1010,3 +1027,271 @@ def test_cleanup_after_unexpected_failure_returns_1(
     error_output = capsys.readouterr().err
     assert "Unexpected startup error: RuntimeError" in error_output
     assert "canary-unexpected-secret" not in error_output
+
+
+def test_configuration_exception_hides_secret_canaries(tmp_path: Path) -> None:
+    values = dict(CANARY_VALUES)
+    values["AUTH_DB_PASSWORD"] = values["POSTGRES_PASSWORD"]
+
+    with pytest.raises(ConfigurationError) as error_info:
+        load_values(tmp_path, values)
+
+    assert_no_canary_values_in(str(error_info.value))
+
+
+@pytest.mark.parametrize(
+    "scenario",
+    [
+        "missing_file",
+        "malformed_line",
+        "duplicate_key",
+        "missing_required_value",
+        "empty_required_value",
+        "placeholder_secret",
+        "duplicate_password",
+        "duplicate_username",
+        "invalid_identifier",
+    ],
+)
+def test_main_config_preflight_failures_start_nothing(
+    tmp_path: Path,
+    capsys: pytest.CaptureFixture[str],
+    scenario: str,
+) -> None:
+    env_file = tmp_path / "local.env"
+    values = dict(CANARY_VALUES)
+    placeholder_used = False
+
+    if scenario == "missing_file":
+        env_file = tmp_path / "missing.env"
+    else:
+        if scenario == "missing_required_value":
+            del values["POSTGRES_DB"]
+        elif scenario == "empty_required_value":
+            values["POSTGRES_DB"] = ""
+        elif scenario == "placeholder_secret":
+            values["AUTH_DB_PASSWORD"] = CANARY_PLACEHOLDER
+            placeholder_used = True
+        elif scenario == "duplicate_password":
+            values["USERS_DB_PASSWORD"] = values["POSTGRES_PASSWORD"]
+        elif scenario == "duplicate_username":
+            values["AUTH_DB_USER"] = values["POSTGRES_USER"]
+        elif scenario == "invalid_identifier":
+            values["USERS_DB_USER"] = "Bad-Identifier"
+
+        if scenario in {"malformed_line", "duplicate_key"}:
+            lines = [f"{key}={value}" for key, value in values.items()]
+            if scenario == "malformed_line":
+                lines.append("POSTGRES_USER")
+            else:
+                lines.append(f"POSTGRES_USER={values['POSTGRES_USER']}")
+            env_file.write_text("\n".join(lines) + "\n", encoding="utf-8")
+        else:
+            write_env_file(env_file, values)
+
+    runner = FakeCommandRunner({})
+    exit_code = main(["--env-file", str(env_file)], runner=runner)
+
+    assert exit_code == 2
+    assert runner.calls == []
+    captured = capsys.readouterr()
+    assert captured.out == ""
+    assert "Error:" in captured.err
+    assert_no_canary_values_in(captured.out + captured.err)
+    if placeholder_used:
+        assert CANARY_PLACEHOLDER not in captured.err
+
+
+@pytest.mark.parametrize(
+    ("failed_command", "result", "error_fragment"),
+    [
+        (
+            DOCKER_CLI_CHECK_COMMAND,
+            CommandResult(127, "", f"missing {CANARY_SECRETS[0]}"),
+            "Docker executable not found",
+        ),
+        (
+            DOCKER_CLI_CHECK_COMMAND,
+            CommandResult(1, "", f"failure {CANARY_SECRETS[0]}"),
+            "Docker executable is not available",
+        ),
+        (
+            DOCKER_DAEMON_CHECK_COMMAND,
+            CommandResult(1, "", f"failure {CANARY_SECRETS[1]}"),
+            "Docker daemon is not available",
+        ),
+        (
+            DOCKER_COMPOSE_CHECK_COMMAND,
+            CommandResult(1, "", f"failure {CANARY_SECRETS[2]}"),
+            "Docker Compose v2 is not available",
+        ),
+        (
+            DOCKER_COMPOSE_CHECK_COMMAND,
+            CommandResult(0, "1.29.2\n", f"failure {CANARY_SECRETS[3]}"),
+            "Docker Compose v2 is required",
+        ),
+        (
+            DOCKER_COMPOSE_CHECK_COMMAND,
+            CommandResult(0, "not-a-version\n", f"failure {CANARY_SECRETS[0]}"),
+            "Docker Compose v2 is required",
+        ),
+    ],
+    ids=[
+        "missing_docker_executable",
+        "docker_cli_failure",
+        "docker_daemon_unavailable",
+        "docker_compose_unavailable",
+        "docker_compose_v1",
+        "docker_compose_invalid_version",
+    ],
+)
+def test_main_prerequisite_preflight_failures_start_nothing(
+    tmp_path: Path,
+    capsys: pytest.CaptureFixture[str],
+    failed_command: tuple[str, ...],
+    result: CommandResult,
+    error_fragment: str,
+) -> None:
+    env_file = write_env_file(tmp_path / "local.env", CANARY_VALUES)
+    responses = healthy_prerequisite_responses()
+    responses[failed_command] = result
+    runner = FakeCommandRunner(responses)
+
+    exit_code = main(["--env-file", str(env_file)], runner=runner)
+
+    assert exit_code == 2
+    assert_no_compose_mutation(runner)
+    assert all(
+        command
+        in {
+            DOCKER_CLI_CHECK_COMMAND,
+            DOCKER_DAEMON_CHECK_COMMAND,
+            DOCKER_COMPOSE_CHECK_COMMAND,
+        }
+        for command in runner.calls
+    )
+    captured = capsys.readouterr()
+    assert "Configuration validated." in captured.out
+    assert error_fragment in captured.err
+    assert_no_canary_values_in(captured.out + captured.err)
+
+
+def test_main_success_path_from_configuration_to_healthy_postgres(
+    tmp_path: Path,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    env_file = write_env_file(tmp_path / "local.env", CANARY_VALUES)
+    config = load_config(env_file)
+    up_command = expected_compose_command(config, "up", "-d", "postgres")
+    health_command = expected_compose_command(
+        config,
+        "ps",
+        "--all",
+        "--format",
+        "json",
+        "postgres",
+    )
+    down_command = expected_compose_command(config, "down")
+    runner = SequenceCommandRunner(
+        base_start_responses(
+            config,
+            health_results=[CommandResult(0, compose_ps_output(health="healthy"), "")],
+        ),
+    )
+
+    exit_code = main(["--env-file", str(env_file)], runner=runner)
+
+    assert exit_code == 0
+    assert runner.calls == [
+        DOCKER_CLI_CHECK_COMMAND,
+        DOCKER_DAEMON_CHECK_COMMAND,
+        DOCKER_COMPOSE_CHECK_COMMAND,
+        up_command,
+        health_command,
+    ]
+    assert runner.calls.count(up_command) == 1
+    assert down_command not in runner.calls
+
+    captured = capsys.readouterr()
+    assert captured.err == ""
+    for message in (
+        "Configuration validated.",
+        "Checking Docker prerequisites...",
+        "Starting PostgreSQL service...",
+        "Waiting for PostgreSQL to become healthy...",
+        "PostgreSQL is healthy.",
+    ):
+        assert message in captured.out
+    assert_no_canary_values_in(captured.out + captured.err)
+    assert_no_canary_values_in(repr(config))
+
+
+def test_main_early_exit_returns_3_cleans_up_and_hides_secrets(
+    tmp_path: Path,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    env_file = write_env_file(tmp_path / "local.env", CANARY_VALUES)
+    config = load_config(env_file)
+    up_command = expected_compose_command(config, "up", "-d", "postgres")
+    down_command = expected_compose_command(config, "down")
+    runner = SequenceCommandRunner(
+        base_start_responses(
+            config,
+            health_results=[
+                CommandResult(0, compose_ps_output(state="exited", health=""), ""),
+            ],
+        ),
+    )
+
+    exit_code = main(["--env-file", str(env_file)], runner=runner)
+
+    assert exit_code == 3
+    assert runner.calls.count(up_command) == 1
+    assert runner.calls.count(down_command) == 1
+    assert runner.calls[-1] == down_command
+    assert_down_without_volumes(down_command)
+
+    captured = capsys.readouterr()
+    assert "PostgreSQL is healthy." not in captured.out
+    assert "exited before becoming healthy" in captured.err
+    assert_no_canary_values_in(captured.out + captured.err)
+
+
+def test_compose_commands_match_manual_command_contract(tmp_path: Path) -> None:
+    config = make_config(tmp_path)
+    manual_prefix = (
+        "docker",
+        "compose",
+        "--project-directory",
+        str(REPO_ROOT),
+        "--env-file",
+        str(config.env_file.resolve()),
+    )
+    manual_up = (*manual_prefix, "up", "-d", "postgres")
+    manual_health = (*manual_prefix, "ps", "--all", "--format", "json", "postgres")
+    manual_down = (*manual_prefix, "down")
+    runner = SequenceCommandRunner(
+        {
+            manual_up: [CommandResult(0, "", "")],
+            manual_health: [
+                CommandResult(0, compose_ps_output(health="healthy"), ""),
+            ],
+            manual_down: [CommandResult(0, "", "")],
+        },
+    )
+    clock = FakeClock()
+
+    compose_up_postgres(config, runner)
+    wait_for_postgres_healthy(
+        config,
+        runner,
+        clock=clock.clock,
+        sleep=clock.sleep,
+    )
+    cleanup_failed_attempt(config, runner)
+
+    assert runner.calls == [manual_up, manual_health, manual_down]
+    assert manual_up[-3:] == ("up", "-d", "postgres")
+    assert_down_without_volumes(manual_down)
+    assert "--project-directory" in manual_prefix
+    assert "--env-file" in manual_prefix

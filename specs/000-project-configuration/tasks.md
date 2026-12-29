@@ -233,12 +233,12 @@
 - **Files to create/modify:** `tests/infrastructure/test_startup_script.py`
 - **Depends on:** T14
 
-- [ ] Cover the complete successful path from configuration to healthy PostgreSQL.
-- [ ] Cover every preflight failure path and assert that nothing is started.
-- [ ] Cover readiness timeout and container early exit.
-- [ ] Cover cleanup, exit codes, and no-retry behavior.
-- [ ] Cover equivalence between script-built Compose commands and the documented manual commands.
-- [ ] Assert that secret canary values never appear in output or exceptions.
+- [x] Cover the complete successful path from configuration to healthy PostgreSQL.
+- [x] Cover every preflight failure path and assert that nothing is started.
+- [x] Cover readiness timeout and container early exit.
+- [x] Cover cleanup, exit codes, and no-retry behavior.
+- [x] Cover equivalence between script-built Compose commands and the documented manual commands.
+- [x] Assert that secret canary values never appear in output or exceptions.
 
 **Done when:** `pytest tests/infrastructure/test_startup_script.py -q` passes without Docker.
 
