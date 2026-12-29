@@ -324,11 +324,11 @@
 - **Files to inspect:** `AGENT.md`, `.env.example`, `.gitignore`, `docker-compose.yml`, `docs/`, `infra/postgres/init/`, `scripts/start.py`, `tests/infrastructure/`
 - **Depends on:** T15, T19, T20
 
-- [ ] Run all non-integration tests.
-- [ ] Run all integration tests with Docker available.
-- [ ] Run Ruff check and Ruff format verification.
-- [ ] Render the Compose configuration and confirm no host-published PostgreSQL port.
-- [ ] Confirm no `.env`, secret, cache, runtime-data, or test-volume files are pending in Git.
-- [ ] Confirm no `services/`, `gateway/`, or `frontend/` runtime directory was created in this phase.
+- [x] Run all non-integration tests.
+- [x] Run all integration tests with Docker available.
+- [x] Run Ruff check and Ruff format verification.
+- [x] Render the Compose configuration and confirm no host-published PostgreSQL port.
+- [x] Confirm no `.env`, secret, cache, runtime-data, or test-volume files are pending in Git.
+- [x] Confirm no `services/`, `gateway/`, or `frontend/` runtime directory was created in this phase.
 
 **Done when:** `pytest -m "not integration" -q`, `pytest -m integration -q`, `ruff check scripts tests`, and `ruff format --check scripts tests` all exit with code `0`, and `git status --short` shows no local secret or runtime-data files.
