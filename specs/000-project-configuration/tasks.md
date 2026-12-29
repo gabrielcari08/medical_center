@@ -89,10 +89,10 @@
 - **Files to create/modify:** `tests/infrastructure/test_postgres_isolation.py`
 - **Depends on:** T03, T05
 
-- [ ] Render the Compose model using an isolated test environment file.
-- [ ] Assert that exactly one service exists and it is `postgres`.
-- [ ] Assert that no host ports are published.
-- [ ] Assert the internal network, named volume, read-only init mount, pinned image, and healthcheck.
+- [x] Render the Compose model using an isolated test environment file.
+- [x] Assert that exactly one service exists and it is `postgres`.
+- [x] Assert that no host ports are published.
+- [x] Assert the internal network, named volume, read-only init mount, pinned image, and healthcheck.
 
 **Done when:** `pytest -m integration tests/infrastructure/test_postgres_isolation.py -q -k compose` passes when Docker is available.
 
@@ -103,11 +103,11 @@
 - **Files to create/modify:** `tests/infrastructure/test_postgres_isolation.py`
 - **Depends on:** T06
 
-- [ ] Use a dedicated Compose project name separate from `medical-center`.
-- [ ] Generate a temporary test environment file with distinct non-placeholder passwords.
-- [ ] Add start, stop, health-wait, and `psql` helper functions that never print passwords.
-- [ ] Ensure teardown removes only the isolated test project.
-- [ ] Add a smoke test proving PostgreSQL can start and become healthy.
+- [x] Use a dedicated Compose project name separate from `medical-center`.
+- [x] Generate a temporary test environment file with distinct non-placeholder passwords.
+- [x] Add start, stop, health-wait, and `psql` helper functions that never print passwords.
+- [x] Ensure teardown removes only the isolated test project.
+- [x] Add a smoke test proving PostgreSQL can start and become healthy.
 
 **Done when:** `pytest -m integration tests/infrastructure/test_postgres_isolation.py -q -k healthy` passes, and teardown removes only the test project.
 
