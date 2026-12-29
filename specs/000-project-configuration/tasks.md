@@ -309,11 +309,11 @@
 - **Files to create/modify:** `tests/infrastructure/test_postgres_isolation.py`
 - **Depends on:** T07, T08, T09
 
-- [ ] Create a disposable probe table and marker row in one isolated test database.
-- [ ] Restart the isolated PostgreSQL service or project without removing its volume.
-- [ ] Verify the marker still exists.
-- [ ] Re-run startup provisioning checks and verify no duplicate databases or roles were created.
-- [ ] Drop the probe table before teardown.
+- [x] Create a disposable probe table and marker row in one isolated test database.
+- [x] Restart the isolated PostgreSQL service or project without removing its volume.
+- [x] Verify the marker still exists.
+- [x] Re-run startup provisioning checks and verify no duplicate databases or roles were created.
+- [x] Drop the probe table before teardown.
 
 **Done when:** `pytest -m integration tests/infrastructure/test_postgres_isolation.py -q -k restart` passes, with the marker preserved and the probe table removed by the test.
 

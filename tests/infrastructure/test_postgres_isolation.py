@@ -472,3 +472,110 @@ def test_service_role_isolation(running_postgres: IsolatedEnvironment) -> None:
             )
             assert denied.returncode != 0, f"{user} must not connect to {denied_database}"
             assert "permission denied for database" in denied.stderr.lower()
+
+
+def test_restart_preserves_marker_and_provisioning_is_idempotent(
+    running_postgres: IsolatedEnvironment,
+) -> None:
+    probe_table = "restart_persistence_probe"
+    probe_marker = uuid.uuid4().hex
+
+    def service_psql(sql: str) -> subprocess.CompletedProcess[str]:
+        return run_psql(
+            running_postgres,
+            user=running_postgres.values["AUTH_DB_USER"],
+            password=running_postgres.values["AUTH_DB_PASSWORD"],
+            database="auth_db",
+            sql=sql,
+        )
+
+    def admin_query(sql: str) -> subprocess.CompletedProcess[str]:
+        return run_psql(
+            running_postgres,
+            user=running_postgres.values["POSTGRES_USER"],
+            password=running_postgres.values["POSTGRES_PASSWORD"],
+            database=running_postgres.values["POSTGRES_DB"],
+            sql=sql,
+        )
+
+    def assert_single_provisioned_objects() -> None:
+        databases = admin_query(
+            "SELECT datname FROM pg_database "
+            "WHERE datname IN ('auth_db', 'users_db', 'doctors_db') "
+            "ORDER BY datname"
+        )
+        assert databases.returncode == 0, databases.stderr
+        assert databases.stdout.strip().splitlines() == [
+            "auth_db",
+            "doctors_db",
+            "users_db",
+        ]
+
+        roles = admin_query(
+            "SELECT rolname FROM pg_roles "
+            "WHERE rolname IN ('auth_service', 'users_service', 'doctors_service') "
+            "ORDER BY rolname"
+        )
+        assert roles.returncode == 0, roles.stderr
+        assert roles.stdout.strip().splitlines() == [
+            "auth_service",
+            "doctors_service",
+            "users_service",
+        ]
+
+        owners = admin_query(
+            "SELECT d.datname || '|' || pg_get_userbyid(d.datdba) "
+            "FROM pg_database d "
+            "WHERE d.datname IN ('auth_db', 'users_db', 'doctors_db') "
+            "ORDER BY d.datname"
+        )
+        assert owners.returncode == 0, owners.stderr
+        assert owners.stdout.strip().splitlines() == [
+            "auth_db|auth_service",
+            "doctors_db|doctors_service",
+            "users_db|users_service",
+        ]
+
+    drop_result: subprocess.CompletedProcess[str] | None = None
+    try:
+        assert_single_provisioned_objects()
+
+        create = service_psql(
+            f"CREATE TABLE {probe_table} (id integer PRIMARY KEY, marker text NOT NULL)"
+        )
+        assert create.returncode == 0, create.stderr
+        insert = service_psql(
+            f"INSERT INTO {probe_table} (id, marker) VALUES (1, '{probe_marker}')"
+        )
+        assert insert.returncode == 0, insert.stderr
+
+        restart = run_compose_for(running_postgres, "restart", "postgres")
+        assert restart.returncode == 0, restart.stderr
+        wait_for_postgres_healthy(running_postgres)
+
+        marker_after_restart = service_psql(f"SELECT marker FROM {probe_table} WHERE id = 1")
+        assert marker_after_restart.returncode == 0, marker_after_restart.stderr
+        assert marker_after_restart.stdout.strip() == probe_marker
+
+        provisioning = run_compose_for(
+            running_postgres,
+            "exec",
+            "-T",
+            "postgres",
+            "sh",
+            "/docker-entrypoint-initdb.d/create-service-databases.sh",
+        )
+        assert provisioning.returncode == 0, provisioning.stderr
+
+        assert_single_provisioned_objects()
+        marker_after_provisioning = service_psql(f"SELECT marker FROM {probe_table} WHERE id = 1")
+        assert marker_after_provisioning.returncode == 0, marker_after_provisioning.stderr
+        assert marker_after_provisioning.stdout.strip() == probe_marker
+    finally:
+        drop_result = service_psql(f"DROP TABLE IF EXISTS {probe_table}")
+
+    assert drop_result is not None
+    assert drop_result.returncode == 0, drop_result.stderr
+    table_absent = service_psql(f"SELECT to_regclass('public.{probe_table}') IS NULL")
+    assert table_absent.returncode == 0, table_absent.stderr
+    assert table_absent.stdout.strip() == "t"
