@@ -118,13 +118,13 @@
 - **Files to create/modify:** `infra/postgres/init/create-service-databases.sh`, `tests/infrastructure/test_postgres_isolation.py`
 - **Depends on:** T02, T05, T07
 
-- [ ] Remove the temporary `.gitkeep` marker once the real script exists.
-- [ ] Use a POSIX shell script with strict error handling.
-- [ ] Create `auth_service`, `users_service`, and `doctors_service` only if missing.
-- [ ] Apply `LOGIN`, `NOSUPERUSER`, `NOCREATEDB`, `NOCREATEROLE`, `NOREPLICATION`, and `NOBYPASSRLS`.
-- [ ] Set each role password from its environment variable without echoing it.
-- [ ] Create `auth_db`, `users_db`, and `doctors_db` only if missing, owned by their respective roles.
-- [ ] Add integration assertions for database and role existence.
+- [x] Remove the temporary `.gitkeep` marker once the real script exists.
+- [x] Use a POSIX shell script with strict error handling.
+- [x] Create `auth_service`, `users_service`, and `doctors_service` only if missing.
+- [x] Apply `LOGIN`, `NOSUPERUSER`, `NOCREATEDB`, `NOCREATEROLE`, `NOREPLICATION`, and `NOBYPASSRLS`.
+- [x] Set each role password from its environment variable without echoing it.
+- [x] Create `auth_db`, `users_db`, and `doctors_db` only if missing, owned by their respective roles.
+- [x] Add integration assertions for database and role existence.
 
 **Done when:** `pytest -m integration tests/infrastructure/test_postgres_isolation.py -q -k databases_and_roles` passes.
 

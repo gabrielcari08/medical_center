@@ -323,6 +323,7 @@ def test_compose_pins_image_and_healthcheck(compose_model: dict[str, Any]) -> No
     healthcheck = service["healthcheck"]
     assert healthcheck["test"][0] == "CMD-SHELL"
     assert "pg_isready" in healthcheck["test"][1]
+    assert "-h 127.0.0.1" in healthcheck["test"][1]
     assert healthcheck["interval"] == "2s"
     assert healthcheck["timeout"] == "2s"
     assert healthcheck["retries"] == 25
@@ -363,3 +364,56 @@ def test_isolated_postgres_starts_and_becomes_healthy(
     )
     assert result.returncode == 0, result.stderr
     assert result.stdout.strip() == "1"
+
+
+def test_databases_and_roles_are_provisioned(
+    running_postgres: IsolatedEnvironment,
+) -> None:
+    def admin_query(sql: str) -> subprocess.CompletedProcess[str]:
+        return run_psql(
+            running_postgres,
+            user=running_postgres.values["POSTGRES_USER"],
+            password=running_postgres.values["POSTGRES_PASSWORD"],
+            database=running_postgres.values["POSTGRES_DB"],
+            sql=sql,
+        )
+
+    databases = admin_query(
+        "SELECT datname FROM pg_database "
+        "WHERE datname IN ('auth_db', 'users_db', 'doctors_db') "
+        "ORDER BY datname"
+    )
+    assert databases.returncode == 0, databases.stderr
+    assert databases.stdout.strip().splitlines() == [
+        "auth_db",
+        "doctors_db",
+        "users_db",
+    ]
+
+    roles = admin_query(
+        "SELECT rolname || '|' || rolcanlogin::text || '|' || rolsuper::text || '|' "
+        "|| rolcreatedb::text || '|' || rolcreaterole::text || '|' "
+        "|| rolreplication::text || '|' || rolbypassrls::text "
+        "FROM pg_roles "
+        "WHERE rolname IN ('auth_service', 'users_service', 'doctors_service') "
+        "ORDER BY rolname"
+    )
+    assert roles.returncode == 0, roles.stderr
+    assert roles.stdout.strip().splitlines() == [
+        "auth_service|true|false|false|false|false|false",
+        "doctors_service|true|false|false|false|false|false",
+        "users_service|true|false|false|false|false|false",
+    ]
+
+    owners = admin_query(
+        "SELECT d.datname || '|' || pg_get_userbyid(d.datdba) "
+        "FROM pg_database d "
+        "WHERE d.datname IN ('auth_db', 'users_db', 'doctors_db') "
+        "ORDER BY d.datname"
+    )
+    assert owners.returncode == 0, owners.stderr
+    assert owners.stdout.strip().splitlines() == [
+        "auth_db|auth_service",
+        "doctors_db|doctors_service",
+        "users_db|users_service",
+    ]
