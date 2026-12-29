@@ -135,12 +135,12 @@
 - **Files to create/modify:** `infra/postgres/init/create-service-databases.sh`, `tests/infrastructure/test_postgres_isolation.py`
 - **Depends on:** T08
 
-- [ ] Revoke `CONNECT` from `PUBLIC` on every service database.
-- [ ] Revoke `CONNECT` from `PUBLIC` on the maintenance database.
-- [ ] Grant `CONNECT` only to each database-owning service role.
-- [ ] Grant no service role access to another service database or to the maintenance database.
-- [ ] Create no cross-database extensions, foreign data wrappers, linked databases, or shared schemas.
-- [ ] Add integration assertions for permitted and denied connections.
+- [x] Revoke `CONNECT` from `PUBLIC` on every service database.
+- [x] Revoke `CONNECT` from `PUBLIC` on the maintenance database.
+- [x] Grant `CONNECT` only to each database-owning service role.
+- [x] Grant no service role access to another service database or to the maintenance database.
+- [x] Create no cross-database extensions, foreign data wrappers, linked databases, or shared schemas.
+- [x] Add integration assertions for permitted and denied connections.
 
 **Done when:** `pytest -m integration tests/infrastructure/test_postgres_isolation.py -q -k isolation` passes: each role connects only to its own database, cross-database and maintenance-database access are denied, and service roles are neither superusers nor database creators.
 

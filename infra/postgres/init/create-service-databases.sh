@@ -86,6 +86,36 @@ ALTER DATABASE :"database_name" OWNER TO :"owner_name";
 SQL
 }
 
+isolate_service_database() {
+    database_name=$1
+    owner_name=$2
+    other_role_one=$3
+    other_role_two=$4
+
+    psql_admin \
+        -v database_name="$database_name" \
+        -v owner_name="$owner_name" \
+        -v other_role_one="$other_role_one" \
+        -v other_role_two="$other_role_two" <<'SQL'
+REVOKE CONNECT ON DATABASE :"database_name" FROM PUBLIC;
+REVOKE CONNECT ON DATABASE :"database_name"
+    FROM :"other_role_one", :"other_role_two";
+GRANT CONNECT ON DATABASE :"database_name" TO :"owner_name";
+SQL
+}
+
+lock_maintenance_database() {
+    psql_admin \
+        -v maintenance_database="$POSTGRES_DB" \
+        -v auth_role="$AUTH_DB_USER" \
+        -v users_role="$USERS_DB_USER" \
+        -v doctors_role="$DOCTORS_DB_USER" <<'SQL'
+REVOKE CONNECT ON DATABASE :"maintenance_database" FROM PUBLIC;
+REVOKE CONNECT ON DATABASE :"maintenance_database"
+    FROM :"auth_role", :"users_role", :"doctors_role";
+SQL
+}
+
 POSTGRES_USER="${POSTGRES_USER:-}"
 POSTGRES_DB="${POSTGRES_DB:-}"
 POSTGRES_PASSWORD="${POSTGRES_PASSWORD:-}"
@@ -119,3 +149,12 @@ provision_role "$DOCTORS_DB_USER" "$DOCTORS_DB_PASSWORD"
 provision_database "$AUTH_DB_NAME" "$AUTH_DB_USER"
 provision_database "$USERS_DB_NAME" "$USERS_DB_USER"
 provision_database "$DOCTORS_DB_NAME" "$DOCTORS_DB_USER"
+
+isolate_service_database \
+    "$AUTH_DB_NAME" "$AUTH_DB_USER" "$USERS_DB_USER" "$DOCTORS_DB_USER"
+isolate_service_database \
+    "$USERS_DB_NAME" "$USERS_DB_USER" "$AUTH_DB_USER" "$DOCTORS_DB_USER"
+isolate_service_database \
+    "$DOCTORS_DB_NAME" "$DOCTORS_DB_USER" "$AUTH_DB_USER" "$USERS_DB_USER"
+
+lock_maintenance_database

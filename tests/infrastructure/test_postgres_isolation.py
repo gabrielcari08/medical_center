@@ -19,6 +19,12 @@ import pytest
 REPO_ROOT = Path(__file__).resolve().parents[2]
 MAIN_PROJECT_NAME = "medical-center"
 ISOLATED_PROJECT_PREFIX = "medical-center-test-"
+SERVICE_DATABASES = ("auth_db", "users_db", "doctors_db")
+SERVICE_CREDENTIALS = (
+    ("auth_db", "AUTH_DB_USER", "AUTH_DB_PASSWORD"),
+    ("users_db", "USERS_DB_USER", "USERS_DB_PASSWORD"),
+    ("doctors_db", "DOCTORS_DB_USER", "DOCTORS_DB_PASSWORD"),
+)
 
 pytestmark = pytest.mark.integration
 
@@ -240,6 +246,10 @@ def run_psql(
         "PGPASSWORD",
         "postgres",
         "psql",
+        "-h",
+        "127.0.0.1",
+        "-p",
+        "5432",
         "-U",
         user,
         "-d",
@@ -417,3 +427,48 @@ def test_databases_and_roles_are_provisioned(
         "doctors_db|doctors_service",
         "users_db|users_service",
     ]
+
+
+def test_service_role_isolation(running_postgres: IsolatedEnvironment) -> None:
+    maintenance_database = running_postgres.values["POSTGRES_DB"]
+
+    for own_database, user_key, password_key in SERVICE_CREDENTIALS:
+        user = running_postgres.values[user_key]
+        password = running_postgres.values[password_key]
+
+        own_connection = run_psql(
+            running_postgres,
+            user=user,
+            password=password,
+            database=own_database,
+            sql="SELECT current_database()",
+        )
+        assert own_connection.returncode == 0, own_connection.stderr
+        assert own_connection.stdout.strip() == own_database
+
+        attributes = run_psql(
+            running_postgres,
+            user=user,
+            password=password,
+            database=own_database,
+            sql=(
+                "SELECT rolsuper::text || '|' || rolcreatedb::text "
+                "FROM pg_roles WHERE rolname = current_user"
+            ),
+        )
+        assert attributes.returncode == 0, attributes.stderr
+        assert attributes.stdout.strip() == "false|false"
+
+        denied_databases = [database for database in SERVICE_DATABASES if database != own_database]
+        denied_databases.append(maintenance_database)
+
+        for denied_database in denied_databases:
+            denied = run_psql(
+                running_postgres,
+                user=user,
+                password=password,
+                database=denied_database,
+                sql="SELECT 1",
+            )
+            assert denied.returncode != 0, f"{user} must not connect to {denied_database}"
+            assert "permission denied for database" in denied.stderr.lower()
