@@ -249,11 +249,11 @@
 - **Files to create/modify:** `docs/configuracion.md`
 - **Depends on:** T02, T10
 
-- [ ] Document every required environment variable in Spanish.
-- [ ] Explain placeholders, distinct passwords, distinct usernames, and identifier rules.
-- [ ] Explain first-initialization provisioning and why later password changes are not automatic.
-- [ ] Document the explicit administrator password-rotation procedure.
-- [ ] Warn that volume removal is destructive and separate from normal shutdown.
+- [x] Document every required environment variable in Spanish.
+- [x] Explain placeholders, distinct passwords, distinct usernames, and identifier rules.
+- [x] Explain first-initialization provisioning and why later password changes are not automatic.
+- [x] Document the explicit administrator password-rotation procedure.
+- [x] Warn that volume removal is destructive and separate from normal shutdown.
 
 **Done when:** Searching `docs/configuracion.md` finds all nine variables, the placeholder rule, the password-rotation procedure, and the destructive volume warning.
 
@@ -264,12 +264,12 @@
 - **Files to create/modify:** `README.md`, `docs/arquitectura.md`
 - **Depends on:** T05, T09
 
-- [ ] Write the README entry point in Spanish.
-- [ ] State that this phase starts and validates only the internal network and PostgreSQL base.
-- [ ] State that authentication, users, doctors, gateway, and frontend belong to later branches.
-- [ ] Document shared-server logical isolation and the absence of host-published ports.
-- [ ] Document the mandatory order: database → internal services → gateway → frontend.
-- [ ] Link readers to configuration and operations documentation.
+- [x] Write the README entry point in Spanish.
+- [x] State that this phase starts and validates only the internal network and PostgreSQL base.
+- [x] State that authentication, users, doctors, gateway, and frontend belong to later branches.
+- [x] Document shared-server logical isolation and the absence of host-published ports.
+- [x] Document the mandatory order: database → internal services → gateway → frontend.
+- [x] Link readers to configuration and operations documentation.
 
 **Done when:** Searching `README.md` and `docs/arquitectura.md` finds the current-phase scope, later-branch statement, isolation model, and mandatory activation order.
 
@@ -280,12 +280,12 @@
 - **Files to create/modify:** `docs/operacion.md`
 - **Depends on:** T12, T13, T14
 
-- [ ] Document prerequisite and configuration checks in Spanish.
-- [ ] Document manual startup of only `postgres` with the same project and environment file used by the script.
-- [ ] Document health verification with the 60-second limit.
-- [ ] Document normal shutdown and restart without volume removal.
-- [ ] Document failure cleanup, troubleshooting for configuration/prerequisite/readiness failures, and the explicit destructive-reset warning.
-- [ ] State that cleanup commands must not use `--volumes` except for an explicitly requested destructive reset.
+- [x] Document prerequisite and configuration checks in Spanish.
+- [x] Document manual startup of only `postgres` with the same project and environment file used by the script.
+- [x] Document health verification with the 60-second limit.
+- [x] Document normal shutdown and restart without volume removal.
+- [x] Document failure cleanup, troubleshooting for configuration/prerequisite/readiness failures, and the explicit destructive-reset warning.
+- [x] State that cleanup commands must not use `--volumes` except for an explicitly requested destructive reset.
 
 **Done when:** Searching `docs/operacion.md` finds the manual Compose commands, the 60-second limit, normal shutdown/restart, troubleshooting, and the no-volume-removal cleanup rule.
 
@@ -296,9 +296,9 @@
 - **Files to create/modify:** `tests/infrastructure/test_documentation_contract.py`
 - **Depends on:** T16, T17, T18
 
-- [ ] Assert that `README.md` and the three `docs/` files exist.
-- [ ] Assert key Spanish headings and required operational statements are present.
-- [ ] Assert the document set states current scope, later components, activation order, 60-second limit, cleanup, and manual equivalence.
+- [x] Assert that `README.md` and the three `docs/` files exist.
+- [x] Assert key Spanish headings and required operational statements are present.
+- [x] Assert the document set states current scope, later components, activation order, 60-second limit, cleanup, and manual equivalence.
 
 **Done when:** `pytest tests/infrastructure/test_documentation_contract.py -q` passes.
 
