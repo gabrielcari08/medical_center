@@ -71,14 +71,14 @@
 - **Files to create/modify:** `docker-compose.yml`, `infra/postgres/init/.gitkeep`
 - **Depends on:** T04
 
-- [ ] Set the Compose project name to `medical-center`.
-- [ ] Define only the `postgres` service, using the pinned `postgres:17-alpine` image.
-- [ ] Interpolate administrator and service credentials from the local environment file.
-- [ ] Mount `postgres_data` at the PostgreSQL data directory.
-- [ ] Mount `./infra/postgres/init` read-only at `/docker-entrypoint-initdb.d`.
-- [ ] Attach PostgreSQL to `medical-center-internal` with `internal: true`.
-- [ ] Add the `pg_isready` healthcheck with a 2-second interval, 2-second timeout, 25 retries, and 5-second start period.
-- [ ] Publish no host ports and define no gateway, frontend, or application service.
+- [x] Set the Compose project name to `medical-center`.
+- [x] Define only the `postgres` service, using the pinned `postgres:17-alpine` image.
+- [x] Interpolate administrator and service credentials from the local environment file.
+- [x] Mount `postgres_data` at the PostgreSQL data directory.
+- [x] Mount `./infra/postgres/init` read-only at `/docker-entrypoint-initdb.d`.
+- [x] Attach PostgreSQL to `medical-center-internal` with `internal: true`.
+- [x] Add the `pg_isready` healthcheck with a 2-second interval, 2-second timeout, 25 retries, and 5-second start period.
+- [x] Publish no host ports and define no gateway, frontend, or application service.
 
 **Done when:** `docker compose --env-file .env.example config` exits with code `0`, and the rendered configuration shows only `postgres`, no `ports` entries, the internal network, the named volume, and the healthcheck.
 
