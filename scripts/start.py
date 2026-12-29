@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import argparse
 import json
 import re
 import subprocess
@@ -474,9 +475,12 @@ def start_base_environment(
     """Ejecuta el arranque completo y devuelve el código de salida documentado."""
     compose_attempted = False
     try:
+        print("Checking Docker prerequisites...")
         ensure_prerequisites(config, runner)
+        print("Starting PostgreSQL service...")
         compose_attempted = True
         compose_up_postgres(config, runner)
+        print("Waiting for PostgreSQL to become healthy...")
         wait_for_postgres_healthy(
             config,
             runner,
@@ -485,6 +489,7 @@ def start_base_environment(
             clock=clock,
             sleep=sleep,
         )
+        print("PostgreSQL is healthy.")
         return 0
     except BootstrapError as error:
         print(f"Error: {error}", file=sys.stderr)
@@ -499,3 +504,44 @@ def start_base_environment(
         if compose_attempted:
             cleanup_failed_attempt(config, runner)
         return 1
+
+
+def _build_parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(
+        prog="scripts/start.py",
+        description="Validate local configuration and start only the PostgreSQL base service.",
+    )
+    parser.add_argument(
+        "--env-file",
+        type=Path,
+        default=REPO_ROOT / ".env",
+        help="Path to the local environment file (default: repository-root .env).",
+    )
+    return parser
+
+
+def main(
+    argv: Sequence[str] | None = None,
+    *,
+    runner: CommandRunner | None = None,
+) -> int:
+    parser = _build_parser()
+    arguments = parser.parse_args(argv)
+    env_file: Path = arguments.env_file
+
+    try:
+        config = load_config(env_file)
+    except BootstrapError as error:
+        print(f"Error: {error}", file=sys.stderr)
+        return error.exit_code
+    except Exception as error:
+        print(f"Unexpected startup error: {type(error).__name__}", file=sys.stderr)
+        return 1
+
+    print("Configuration validated.")
+    active_runner = runner if runner is not None else SubprocessCommandRunner()
+    return start_base_environment(config, active_runner)
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

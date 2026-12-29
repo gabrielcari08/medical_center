@@ -218,11 +218,11 @@
 - **Files to create/modify:** `scripts/start.py`
 - **Depends on:** T10, T11, T12, T13
 
-- [ ] Add argument parsing for optional `--env-file`.
-- [ ] Resolve the repository root from the script location.
-- [ ] Sequence validation, prerequisites, Compose up, health polling, success, and cleanup.
-- [ ] Print concise stage messages without secret values.
-- [ ] Return documented process exit codes from `main`.
+- [x] Add argument parsing for optional `--env-file`.
+- [x] Resolve the repository root from the script location.
+- [x] Sequence validation, prerequisites, Compose up, health polling, success, and cleanup.
+- [x] Print concise stage messages without secret values.
+- [x] Return documented process exit codes from `main`.
 
 **Done when:** `python scripts/start.py --help` exits with code `0`, and `python scripts/start.py --env-file does-not-exist.env` exits with code `2` without starting Docker resources.
 
