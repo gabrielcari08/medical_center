@@ -151,14 +151,14 @@
 - **Files to create/modify:** `scripts/start.py`, `tests/infrastructure/test_startup_script.py`
 - **Depends on:** T02, T03
 
-- [ ] Define `BootstrapConfig` with secret fields excluded from `repr`.
-- [ ] Parse the environment file without shell expansion.
-- [ ] Reject missing files, malformed lines, and duplicate keys.
-- [ ] Reject missing or empty required values.
-- [ ] Reject placeholder secrets.
-- [ ] Reject duplicate passwords, duplicate usernames, and invalid identifiers.
-- [ ] Keep identifiers in English and write comments/docstrings in Spanish.
-- [ ] Add unit tests for valid loading and every validation failure category.
+- [x] Define `BootstrapConfig` with secret fields excluded from `repr`.
+- [x] Parse the environment file without shell expansion.
+- [x] Reject missing files, malformed lines, and duplicate keys.
+- [x] Reject missing or empty required values.
+- [x] Reject placeholder secrets.
+- [x] Reject duplicate passwords, duplicate usernames, and invalid identifiers.
+- [x] Keep identifiers in English and write comments/docstrings in Spanish.
+- [x] Add unit tests for valid loading and every validation failure category.
 
 **Done when:** `pytest tests/infrastructure/test_startup_script.py -q -k config` passes without Docker, and failure messages contain variable names but no secret canary values.
 
