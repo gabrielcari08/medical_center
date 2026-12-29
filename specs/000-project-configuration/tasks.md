@@ -185,12 +185,12 @@
 - **Files to create/modify:** `scripts/start.py`, `tests/infrastructure/test_startup_script.py`
 - **Depends on:** T05, T11
 
-- [ ] Build Compose commands with explicit `--env-file` and `--project-directory`.
-- [ ] Start only the `postgres` service in detached mode.
-- [ ] Poll PostgreSQL health with a monotonic 60-second deadline and 1-second interval.
-- [ ] Fail promptly if the container exits before becoming healthy.
-- [ ] Use injectable clock and sleep functions for deterministic tests.
-- [ ] Add unit tests for command construction, healthy polling, timeout, and early exit.
+- [x] Build Compose commands with explicit `--env-file` and `--project-directory`.
+- [x] Start only the `postgres` service in detached mode.
+- [x] Poll PostgreSQL health with a monotonic 60-second deadline and 1-second interval.
+- [x] Fail promptly if the container exits before becoming healthy.
+- [x] Use injectable clock and sleep functions for deterministic tests.
+- [x] Add unit tests for command construction, healthy polling, timeout, and early exit.
 
 **Done when:** `pytest tests/infrastructure/test_startup_script.py -q -k "compose_up or health"` passes without Docker.
 

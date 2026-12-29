@@ -2,9 +2,11 @@
 
 from __future__ import annotations
 
+import json
 import re
 import subprocess
-from collections.abc import Mapping, Sequence
+import time
+from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Protocol
@@ -46,6 +48,8 @@ DOCKER_CLI_CHECK_COMMAND = ("docker", "--version")
 DOCKER_DAEMON_CHECK_COMMAND = ("docker", "version", "--format", "{{.Server.Version}}")
 DOCKER_COMPOSE_CHECK_COMMAND = ("docker", "compose", "version", "--short")
 
+REPO_ROOT = Path(__file__).resolve().parents[1]
+
 
 class BootstrapError(RuntimeError):
     """Error controlado del arranque con código de salida asociado."""
@@ -63,6 +67,18 @@ class PrerequisiteError(BootstrapError):
     """Falta un requisito previo para ejecutar el arranque."""
 
     exit_code = 2
+
+
+class StartupError(BootstrapError):
+    """Docker Compose no pudo iniciar el servicio solicitado."""
+
+    exit_code = 3
+
+
+class ReadinessError(BootstrapError):
+    """PostgreSQL no alcanzó el estado healthy dentro del límite."""
+
+    exit_code = 3
 
 
 @dataclass(frozen=True)
@@ -279,3 +295,148 @@ def ensure_prerequisites(config: BootstrapConfig, runner: CommandRunner) -> None
         raise PrerequisiteError(
             "Docker Compose v2 is required; the detected version is not compatible"
         )
+
+
+def _compose_command(config: BootstrapConfig, *arguments: str) -> tuple[str, ...]:
+    return (
+        "docker",
+        "compose",
+        "--project-directory",
+        str(REPO_ROOT),
+        "--env-file",
+        str(config.env_file.resolve()),
+        *arguments,
+    )
+
+
+def compose_up_postgres(config: BootstrapConfig, runner: CommandRunner) -> None:
+    """Inicia únicamente el servicio postgres en segundo plano."""
+    command = _compose_command(config, "up", "-d", "postgres")
+    result = runner.run(command)
+    if result.return_code != 0:
+        raise StartupError(
+            f"Docker Compose failed to start PostgreSQL (exit code {result.return_code})"
+        )
+
+
+def _parse_compose_ps_output(output: str) -> list[dict[str, object]]:
+    text = output.strip()
+    if not text:
+        return []
+
+    try:
+        parsed = json.loads(text)
+    except json.JSONDecodeError:
+        entries: list[dict[str, object]] = []
+        for raw_line in text.splitlines():
+            line = raw_line.strip()
+            if not line:
+                continue
+            try:
+                entry = json.loads(line)
+            except json.JSONDecodeError as error:
+                raise ReadinessError("unable to parse PostgreSQL health status") from error
+            if isinstance(entry, dict):
+                entries.append(entry)
+        return entries
+
+    if isinstance(parsed, list):
+        return [entry for entry in parsed if isinstance(entry, dict)]
+    if isinstance(parsed, dict):
+        return [parsed]
+    raise ReadinessError("unable to parse PostgreSQL health status")
+
+
+def _postgres_health_state(
+    entries: Sequence[Mapping[str, object]],
+) -> tuple[str, str]:
+    labeled_entries = [entry for entry in entries if "Service" in entry]
+    if labeled_entries:
+        postgres_entries = [
+            entry
+            for entry in labeled_entries
+            if str(entry.get("Service", "")).strip().lower() == "postgres"
+        ]
+    else:
+        postgres_entries = list(entries)
+
+    if not postgres_entries:
+        return "missing", ""
+
+    entry = postgres_entries[0]
+    state = str(entry.get("State", "")).strip().lower()
+    health = str(entry.get("Health", "")).strip().lower()
+    status = str(entry.get("Status", "")).strip().lower()
+
+    if not state:
+        if status.startswith("up"):
+            state = "running"
+        elif status.startswith("exited"):
+            state = "exited"
+        elif status.startswith("created"):
+            state = "created"
+        elif status.startswith("restarting"):
+            state = "restarting"
+        elif status.startswith("dead"):
+            state = "dead"
+
+    if not health:
+        if "(healthy)" in status:
+            health = "healthy"
+        elif "(unhealthy)" in status:
+            health = "unhealthy"
+        elif "health: starting" in status or "(starting)" in status:
+            health = "starting"
+
+    return state, health
+
+
+def wait_for_postgres_healthy(
+    config: BootstrapConfig,
+    runner: CommandRunner,
+    timeout_seconds: float = 60,
+    poll_interval_seconds: float = 1,
+    clock: Callable[[], float] = time.monotonic,
+    sleep: Callable[[float], None] = time.sleep,
+) -> None:
+    """Espera hasta el límite indicado a que PostgreSQL reporte healthy."""
+    deadline = clock() + timeout_seconds
+    command = _compose_command(
+        config,
+        "ps",
+        "--all",
+        "--format",
+        "json",
+        "postgres",
+    )
+
+    while True:
+        if clock() >= deadline:
+            raise ReadinessError(
+                f"PostgreSQL did not become healthy within {timeout_seconds:g} seconds"
+            )
+
+        result = runner.run(command)
+        if result.return_code != 0:
+            raise ReadinessError("PostgreSQL health check failed: unable to query container status")
+
+        entries = _parse_compose_ps_output(result.stdout)
+        state, health = _postgres_health_state(entries)
+
+        if state == "missing":
+            raise ReadinessError("PostgreSQL container was not found after startup")
+        if state in {"exited", "dead"}:
+            raise ReadinessError(
+                f"PostgreSQL container exited before becoming healthy (state: {state})"
+            )
+        if health == "unhealthy":
+            raise ReadinessError("PostgreSQL became unhealthy before becoming ready")
+        if health == "healthy":
+            return
+
+        remaining = deadline - clock()
+        if remaining <= 0:
+            raise ReadinessError(
+                f"PostgreSQL did not become healthy within {timeout_seconds:g} seconds"
+            )
+        sleep(min(poll_interval_seconds, remaining))

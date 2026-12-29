@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 import sys
 from collections.abc import Sequence
 from dataclasses import dataclass, field
@@ -13,16 +14,21 @@ from scripts.start import (
     DOCKER_CLI_CHECK_COMMAND,
     DOCKER_COMPOSE_CHECK_COMMAND,
     DOCKER_DAEMON_CHECK_COMMAND,
+    REPO_ROOT,
     REQUIRED_VARIABLES,
     SECRET_VARIABLES,
     BootstrapConfig,
     CommandResult,
     ConfigurationError,
     PrerequisiteError,
+    ReadinessError,
+    StartupError,
     SubprocessCommandRunner,
+    compose_up_postgres,
     ensure_prerequisites,
     load_config,
     validate_config,
+    wait_for_postgres_healthy,
 )
 
 VALID_VALUES = {
@@ -71,6 +77,71 @@ def assert_no_compose_mutation(runner: FakeCommandRunner) -> None:
     for command in runner.calls:
         assert "up" not in command
         assert "down" not in command
+
+
+@dataclass
+class SequenceCommandRunner:
+    responses: dict[tuple[str, ...], list[CommandResult]]
+    calls: list[tuple[str, ...]] = field(default_factory=list)
+
+    def run(
+        self,
+        command: Sequence[str],
+        *,
+        cwd: Path | None = None,
+    ) -> CommandResult:
+        del cwd
+        key = tuple(command)
+        self.calls.append(key)
+        results = self.responses.get(key)
+        if not results:
+            return CommandResult(1, "", "unexpected command")
+        if len(results) > 1:
+            return results.pop(0)
+        return results[0]
+
+
+@dataclass
+class FakeClock:
+    now: float = 0.0
+    sleeps: list[float] = field(default_factory=list)
+
+    def clock(self) -> float:
+        return self.now
+
+    def sleep(self, seconds: float) -> None:
+        self.sleeps.append(seconds)
+        self.now += seconds
+
+
+def compose_ps_output(
+    *,
+    state: str = "running",
+    health: str = "starting",
+    service: str = "postgres",
+) -> str:
+    payload = {
+        "Service": service,
+        "State": state,
+        "Health": health,
+        "Status": "Up 1 second",
+    }
+    return json.dumps(payload) + "\n"
+
+
+def expected_compose_command(
+    config: BootstrapConfig,
+    *arguments: str,
+) -> tuple[str, ...]:
+    return (
+        "docker",
+        "compose",
+        "--project-directory",
+        str(REPO_ROOT),
+        "--env-file",
+        str(config.env_file.resolve()),
+        *arguments,
+    )
 
 
 def write_env_file(path: Path, values: dict[str, str]) -> Path:
@@ -423,3 +494,254 @@ def test_prerequisite_subprocess_runner_reports_missing_executable(tmp_path: Pat
 
     assert result.return_code == 127
     assert "command not found" in result.stderr
+
+
+def test_compose_up_postgres_uses_explicit_compose_context(tmp_path: Path) -> None:
+    config = make_config(tmp_path)
+    up_command = expected_compose_command(config, "up", "-d", "postgres")
+    runner = FakeCommandRunner({up_command: CommandResult(0, "", "")})
+
+    compose_up_postgres(config, runner)
+
+    assert runner.calls == [up_command]
+    assert up_command[-3:] == ("up", "-d", "postgres")
+    assert "--project-directory" in up_command
+    assert str(REPO_ROOT) in up_command
+    assert "--env-file" in up_command
+    assert str(config.env_file.resolve()) in up_command
+
+
+def test_compose_up_failure_raises_startup_error_without_retry(tmp_path: Path) -> None:
+    config = make_config(tmp_path)
+    up_command = expected_compose_command(config, "up", "-d", "postgres")
+    runner = FakeCommandRunner({up_command: CommandResult(1, "", "compose failed")})
+
+    with pytest.raises(StartupError) as error_info:
+        compose_up_postgres(config, runner)
+
+    assert error_info.value.exit_code == 3
+    assert "PostgreSQL" in str(error_info.value)
+    assert runner.calls == [up_command]
+
+
+def test_health_poll_command_uses_explicit_compose_context(tmp_path: Path) -> None:
+    config = make_config(tmp_path)
+    health_command = expected_compose_command(
+        config,
+        "ps",
+        "--all",
+        "--format",
+        "json",
+        "postgres",
+    )
+    runner = SequenceCommandRunner(
+        {
+            health_command: [
+                CommandResult(0, compose_ps_output(health="healthy"), ""),
+            ],
+        },
+    )
+    clock = FakeClock()
+
+    wait_for_postgres_healthy(
+        config,
+        runner,
+        clock=clock.clock,
+        sleep=clock.sleep,
+    )
+
+    assert runner.calls == [health_command]
+    assert clock.sleeps == []
+    assert clock.now == 0.0
+
+
+def test_health_polls_until_healthy_with_one_second_interval(tmp_path: Path) -> None:
+    config = make_config(tmp_path)
+    health_command = expected_compose_command(
+        config,
+        "ps",
+        "--all",
+        "--format",
+        "json",
+        "postgres",
+    )
+    runner = SequenceCommandRunner(
+        {
+            health_command: [
+                CommandResult(0, compose_ps_output(), ""),
+                CommandResult(0, compose_ps_output(), ""),
+                CommandResult(0, compose_ps_output(health="healthy"), ""),
+            ],
+        },
+    )
+    clock = FakeClock()
+
+    wait_for_postgres_healthy(
+        config,
+        runner,
+        clock=clock.clock,
+        sleep=clock.sleep,
+    )
+
+    assert runner.calls == [health_command, health_command, health_command]
+    assert clock.sleeps == [1.0, 1.0]
+    assert clock.now == 2.0
+
+
+def test_health_timeout_raises_readiness_error_after_sixty_seconds(
+    tmp_path: Path,
+) -> None:
+    config = make_config(tmp_path)
+    health_command = expected_compose_command(
+        config,
+        "ps",
+        "--all",
+        "--format",
+        "json",
+        "postgres",
+    )
+    runner = SequenceCommandRunner(
+        {health_command: [CommandResult(0, compose_ps_output(), "")]},
+    )
+    clock = FakeClock()
+
+    with pytest.raises(ReadinessError) as error_info:
+        wait_for_postgres_healthy(
+            config,
+            runner,
+            clock=clock.clock,
+            sleep=clock.sleep,
+        )
+
+    assert error_info.value.exit_code == 3
+    assert "within 60 seconds" in str(error_info.value)
+    assert clock.now == 60.0
+    assert clock.sleeps == [1.0] * 60
+    assert runner.calls == [health_command] * 60
+
+
+def test_health_fails_promptly_when_container_exits_before_healthy(
+    tmp_path: Path,
+) -> None:
+    config = make_config(tmp_path)
+    health_command = expected_compose_command(
+        config,
+        "ps",
+        "--all",
+        "--format",
+        "json",
+        "postgres",
+    )
+    runner = SequenceCommandRunner(
+        {
+            health_command: [
+                CommandResult(0, compose_ps_output(state="exited", health=""), ""),
+            ],
+        },
+    )
+    clock = FakeClock()
+
+    with pytest.raises(ReadinessError) as error_info:
+        wait_for_postgres_healthy(
+            config,
+            runner,
+            clock=clock.clock,
+            sleep=clock.sleep,
+        )
+
+    assert error_info.value.exit_code == 3
+    assert "exited before becoming healthy" in str(error_info.value)
+    assert runner.calls == [health_command]
+    assert clock.sleeps == []
+    assert clock.now == 0.0
+
+
+def test_health_fails_promptly_when_container_is_unhealthy(tmp_path: Path) -> None:
+    config = make_config(tmp_path)
+    health_command = expected_compose_command(
+        config,
+        "ps",
+        "--all",
+        "--format",
+        "json",
+        "postgres",
+    )
+    runner = SequenceCommandRunner(
+        {
+            health_command: [
+                CommandResult(0, compose_ps_output(health="unhealthy"), ""),
+            ],
+        },
+    )
+    clock = FakeClock()
+
+    with pytest.raises(ReadinessError) as error_info:
+        wait_for_postgres_healthy(
+            config,
+            runner,
+            clock=clock.clock,
+            sleep=clock.sleep,
+        )
+
+    assert error_info.value.exit_code == 3
+    assert "unhealthy" in str(error_info.value)
+    assert runner.calls == [health_command]
+    assert clock.sleeps == []
+
+
+def test_health_query_failure_raises_readiness_error(tmp_path: Path) -> None:
+    config = make_config(tmp_path)
+    health_command = expected_compose_command(
+        config,
+        "ps",
+        "--all",
+        "--format",
+        "json",
+        "postgres",
+    )
+    runner = SequenceCommandRunner(
+        {health_command: [CommandResult(1, "", "compose ps failed")]},
+    )
+    clock = FakeClock()
+
+    with pytest.raises(ReadinessError) as error_info:
+        wait_for_postgres_healthy(
+            config,
+            runner,
+            clock=clock.clock,
+            sleep=clock.sleep,
+        )
+
+    assert error_info.value.exit_code == 3
+    assert "health check failed" in str(error_info.value)
+    assert runner.calls == [health_command]
+    assert clock.sleeps == []
+
+
+def test_health_accepts_json_array_output(tmp_path: Path) -> None:
+    config = make_config(tmp_path)
+    health_command = expected_compose_command(
+        config,
+        "ps",
+        "--all",
+        "--format",
+        "json",
+        "postgres",
+    )
+    entries = [
+        {"Service": "postgres", "State": "running", "Health": "healthy"},
+    ]
+    runner = SequenceCommandRunner(
+        {health_command: [CommandResult(0, json.dumps(entries), "")]},
+    )
+    clock = FakeClock()
+
+    wait_for_postgres_healthy(
+        config,
+        runner,
+        clock=clock.clock,
+        sleep=clock.sleep,
+    )
+
+    assert runner.calls == [health_command]
+    assert clock.sleeps == []
