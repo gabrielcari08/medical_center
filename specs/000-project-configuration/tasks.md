@@ -169,12 +169,12 @@
 - **Files to create/modify:** `scripts/start.py`, `tests/infrastructure/test_startup_script.py`
 - **Depends on:** T10
 
-- [ ] Define `CommandResult` and a `CommandRunner` protocol.
-- [ ] Add a standard-library subprocess-based runner for real execution.
-- [ ] Check that the Docker executable exists.
-- [ ] Check that the Docker daemon responds.
-- [ ] Check that Docker Compose v2 is available.
-- [ ] Return preflight failures with exit code `2` before any Compose mutation command.
+- [x] Define `CommandResult` and a `CommandRunner` protocol.
+- [x] Add a standard-library subprocess-based runner for real execution.
+- [x] Check that the Docker executable exists.
+- [x] Check that the Docker daemon responds.
+- [x] Check that Docker Compose v2 is available.
+- [x] Return preflight failures with exit code `2` before any Compose mutation command.
 
 **Done when:** `pytest tests/infrastructure/test_startup_script.py -q -k prerequisite` passes, including assertions that preflight failures never call Compose up or down.
 

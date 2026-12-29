@@ -2,15 +2,25 @@
 
 from __future__ import annotations
 
+import sys
+from collections.abc import Sequence
+from dataclasses import dataclass, field
 from pathlib import Path
 
 import pytest
 
 from scripts.start import (
+    DOCKER_CLI_CHECK_COMMAND,
+    DOCKER_COMPOSE_CHECK_COMMAND,
+    DOCKER_DAEMON_CHECK_COMMAND,
     REQUIRED_VARIABLES,
     SECRET_VARIABLES,
     BootstrapConfig,
+    CommandResult,
     ConfigurationError,
+    PrerequisiteError,
+    SubprocessCommandRunner,
+    ensure_prerequisites,
     load_config,
     validate_config,
 )
@@ -26,6 +36,41 @@ VALID_VALUES = {
     "DOCTORS_DB_USER": "doctors_service",
     "DOCTORS_DB_PASSWORD": "doctors-test-password",
 }
+
+
+@dataclass
+class FakeCommandRunner:
+    responses: dict[tuple[str, ...], CommandResult]
+    calls: list[tuple[str, ...]] = field(default_factory=list)
+
+    def run(
+        self,
+        command: Sequence[str],
+        *,
+        cwd: Path | None = None,
+    ) -> CommandResult:
+        del cwd
+        key = tuple(command)
+        self.calls.append(key)
+        return self.responses.get(key, CommandResult(1, "", "unexpected command"))
+
+
+def healthy_prerequisite_responses() -> dict[tuple[str, ...], CommandResult]:
+    return {
+        DOCKER_CLI_CHECK_COMMAND: CommandResult(0, "Docker version 27.0.0\n", ""),
+        DOCKER_DAEMON_CHECK_COMMAND: CommandResult(0, "27.0.0\n", ""),
+        DOCKER_COMPOSE_CHECK_COMMAND: CommandResult(0, "2.34.0\n", ""),
+    }
+
+
+def make_config(tmp_path: Path) -> BootstrapConfig:
+    return validate_config(dict(VALID_VALUES), tmp_path / "local.env")
+
+
+def assert_no_compose_mutation(runner: FakeCommandRunner) -> None:
+    for command in runner.calls:
+        assert "up" not in command
+        assert "down" not in command
 
 
 def write_env_file(path: Path, values: dict[str, str]) -> Path:
@@ -240,3 +285,141 @@ def test_config_rejects_invalid_identifiers(
     assert f"invalid identifier for {variable_name}" in message
     assert invalid_value not in message
     assert_no_secret_values_in(message)
+
+
+def test_prerequisite_checks_pass_in_order(tmp_path: Path) -> None:
+    runner = FakeCommandRunner(healthy_prerequisite_responses())
+    ensure_prerequisites(make_config(tmp_path), runner)
+
+    assert runner.calls == [
+        DOCKER_CLI_CHECK_COMMAND,
+        DOCKER_DAEMON_CHECK_COMMAND,
+        DOCKER_COMPOSE_CHECK_COMMAND,
+    ]
+    assert_no_compose_mutation(runner)
+
+
+def test_prerequisite_missing_docker_executable(tmp_path: Path) -> None:
+    responses = healthy_prerequisite_responses()
+    responses[DOCKER_CLI_CHECK_COMMAND] = CommandResult(127, "", "command not found")
+    runner = FakeCommandRunner(responses)
+
+    with pytest.raises(PrerequisiteError) as error_info:
+        ensure_prerequisites(make_config(tmp_path), runner)
+
+    assert error_info.value.exit_code == 2
+    assert "Docker executable not found" in str(error_info.value)
+    assert runner.calls == [DOCKER_CLI_CHECK_COMMAND]
+    assert_no_compose_mutation(runner)
+
+
+def test_prerequisite_docker_cli_failure(tmp_path: Path) -> None:
+    responses = healthy_prerequisite_responses()
+    responses[DOCKER_CLI_CHECK_COMMAND] = CommandResult(1, "", "unexpected failure")
+    runner = FakeCommandRunner(responses)
+
+    with pytest.raises(PrerequisiteError) as error_info:
+        ensure_prerequisites(make_config(tmp_path), runner)
+
+    assert error_info.value.exit_code == 2
+    assert "Docker executable is not available" in str(error_info.value)
+    assert runner.calls == [DOCKER_CLI_CHECK_COMMAND]
+    assert_no_compose_mutation(runner)
+
+
+def test_prerequisite_docker_daemon_unavailable(tmp_path: Path) -> None:
+    responses = healthy_prerequisite_responses()
+    responses[DOCKER_DAEMON_CHECK_COMMAND] = CommandResult(
+        1,
+        "",
+        "Cannot connect to the Docker daemon",
+    )
+    runner = FakeCommandRunner(responses)
+
+    with pytest.raises(PrerequisiteError) as error_info:
+        ensure_prerequisites(make_config(tmp_path), runner)
+
+    assert error_info.value.exit_code == 2
+    assert "Docker daemon is not available" in str(error_info.value)
+    assert runner.calls == [
+        DOCKER_CLI_CHECK_COMMAND,
+        DOCKER_DAEMON_CHECK_COMMAND,
+    ]
+    assert_no_compose_mutation(runner)
+
+
+def test_prerequisite_docker_compose_unavailable(tmp_path: Path) -> None:
+    responses = healthy_prerequisite_responses()
+    responses[DOCKER_COMPOSE_CHECK_COMMAND] = CommandResult(
+        1,
+        "",
+        "docker: unknown command: compose",
+    )
+    runner = FakeCommandRunner(responses)
+
+    with pytest.raises(PrerequisiteError) as error_info:
+        ensure_prerequisites(make_config(tmp_path), runner)
+
+    assert error_info.value.exit_code == 2
+    assert "Docker Compose v2 is not available" in str(error_info.value)
+    assert runner.calls == [
+        DOCKER_CLI_CHECK_COMMAND,
+        DOCKER_DAEMON_CHECK_COMMAND,
+        DOCKER_COMPOSE_CHECK_COMMAND,
+    ]
+    assert_no_compose_mutation(runner)
+
+
+def test_prerequisite_docker_compose_v1_is_rejected(tmp_path: Path) -> None:
+    responses = healthy_prerequisite_responses()
+    responses[DOCKER_COMPOSE_CHECK_COMMAND] = CommandResult(0, "1.29.2\n", "")
+    runner = FakeCommandRunner(responses)
+
+    with pytest.raises(PrerequisiteError) as error_info:
+        ensure_prerequisites(make_config(tmp_path), runner)
+
+    assert error_info.value.exit_code == 2
+    assert "Docker Compose v2 is required" in str(error_info.value)
+    assert_no_compose_mutation(runner)
+
+
+def test_prerequisite_docker_compose_invalid_version_is_rejected(tmp_path: Path) -> None:
+    responses = healthy_prerequisite_responses()
+    responses[DOCKER_COMPOSE_CHECK_COMMAND] = CommandResult(0, "unknown\n", "")
+    runner = FakeCommandRunner(responses)
+
+    with pytest.raises(PrerequisiteError) as error_info:
+        ensure_prerequisites(make_config(tmp_path), runner)
+
+    assert error_info.value.exit_code == 2
+    assert "Docker Compose v2 is required" in str(error_info.value)
+    assert_no_compose_mutation(runner)
+
+
+def test_prerequisite_subprocess_runner_captures_output_and_exit_code(
+    tmp_path: Path,
+) -> None:
+    runner = SubprocessCommandRunner()
+
+    success = runner.run((sys.executable, "-c", "print('ready')"))
+    assert success.return_code == 0
+    assert success.stdout.strip() == "ready"
+    assert success.stderr == ""
+
+    failure = runner.run((sys.executable, "-c", "raise SystemExit(7)"))
+    assert failure.return_code == 7
+
+    current_directory = runner.run(
+        (sys.executable, "-c", "import os; print(os.getcwd())"),
+        cwd=tmp_path,
+    )
+    assert current_directory.return_code == 0
+    assert Path(current_directory.stdout.strip()).resolve() == tmp_path.resolve()
+
+
+def test_prerequisite_subprocess_runner_reports_missing_executable(tmp_path: Path) -> None:
+    missing_executable = tmp_path / "missing-docker-executable"
+    result = SubprocessCommandRunner().run((str(missing_executable),))
+
+    assert result.return_code == 127
+    assert "command not found" in result.stderr

@@ -3,9 +3,11 @@
 from __future__ import annotations
 
 import re
-from collections.abc import Mapping
+import subprocess
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field
 from pathlib import Path
+from typing import Protocol
 
 REQUIRED_VARIABLES = (
     "POSTGRES_USER",
@@ -40,6 +42,10 @@ POSTGRES_IDENTIFIER_PATTERN = re.compile(r"^[a-z_][a-z0-9_]*$")
 PLACEHOLDER_PREFIX = "change_me"
 MAX_IDENTIFIER_LENGTH = 63
 
+DOCKER_CLI_CHECK_COMMAND = ("docker", "--version")
+DOCKER_DAEMON_CHECK_COMMAND = ("docker", "version", "--format", "{{.Server.Version}}")
+DOCKER_COMPOSE_CHECK_COMMAND = ("docker", "compose", "version", "--short")
+
 
 class BootstrapError(RuntimeError):
     """Error controlado del arranque con código de salida asociado."""
@@ -51,6 +57,73 @@ class ConfigurationError(BootstrapError):
     """La configuración local no cumple el contrato del arranque."""
 
     exit_code = 2
+
+
+class PrerequisiteError(BootstrapError):
+    """Falta un requisito previo para ejecutar el arranque."""
+
+    exit_code = 2
+
+
+@dataclass(frozen=True)
+class CommandResult:
+    """Resultado capturado de un comando externo."""
+
+    return_code: int
+    stdout: str
+    stderr: str
+
+
+class CommandRunner(Protocol):
+    """Contrato mínimo para ejecutar comandos del sistema."""
+
+    def run(
+        self,
+        command: Sequence[str],
+        *,
+        cwd: Path | None = None,
+    ) -> CommandResult:
+        """Ejecuta un comando y devuelve su resultado sin lanzar por código de salida."""
+        ...
+
+
+class SubprocessCommandRunner:
+    """Implementación real basada en subprocess."""
+
+    def run(
+        self,
+        command: Sequence[str],
+        *,
+        cwd: Path | None = None,
+    ) -> CommandResult:
+        executable = command[0] if command else ""
+        try:
+            completed = subprocess.run(
+                list(command),
+                cwd=cwd,
+                capture_output=True,
+                text=True,
+                encoding="utf-8",
+                errors="replace",
+                check=False,
+            )
+        except FileNotFoundError:
+            return CommandResult(
+                return_code=127,
+                stdout="",
+                stderr=f"command not found: {executable}",
+            )
+        except OSError as error:
+            return CommandResult(
+                return_code=126,
+                stdout="",
+                stderr=f"unable to execute command: {error.strerror or error}",
+            )
+        return CommandResult(
+            return_code=completed.returncode,
+            stdout=completed.stdout,
+            stderr=completed.stderr,
+        )
 
 
 @dataclass(frozen=True)
@@ -174,3 +247,35 @@ def load_config(env_file: Path) -> BootstrapConfig:
     except OSError as error:
         raise ConfigurationError(f"cannot read environment file: {env_file}") from error
     return validate_config(values, env_file)
+
+
+def ensure_prerequisites(config: BootstrapConfig, runner: CommandRunner) -> None:
+    """Comprueba Docker, el daemon y Docker Compose v2 antes de mutar recursos."""
+    cli_result = runner.run(DOCKER_CLI_CHECK_COMMAND)
+    if cli_result.return_code == 127:
+        raise PrerequisiteError(
+            f"Docker executable not found; cannot start environment from {config.env_file}"
+        )
+    if cli_result.return_code != 0:
+        raise PrerequisiteError(
+            "Docker executable is not available; verify the Docker CLI installation"
+        )
+
+    daemon_result = runner.run(DOCKER_DAEMON_CHECK_COMMAND)
+    if daemon_result.return_code != 0:
+        raise PrerequisiteError(
+            "Docker daemon is not available or not responding; start Docker and retry"
+        )
+
+    compose_result = runner.run(DOCKER_COMPOSE_CHECK_COMMAND)
+    if compose_result.return_code != 0:
+        raise PrerequisiteError(
+            "Docker Compose v2 is not available; install or enable the Compose v2 plugin"
+        )
+
+    compose_version = compose_result.stdout.strip().removeprefix("v")
+    major_version = compose_version.split(".", 1)[0]
+    if not major_version.isdigit() or int(major_version) < 2:
+        raise PrerequisiteError(
+            "Docker Compose v2 is required; the detected version is not compatible"
+        )
