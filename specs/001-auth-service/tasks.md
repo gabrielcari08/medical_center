@@ -238,10 +238,10 @@
 - **Files to create/modify:** `services/auth/app/infrastructure/db/session.py`, `tests/auth/unit/infrastructure/test_session.py`
 - **Depends on:** T06, T14
 
-- [ ] Implement `create_engine_and_session_factory(settings)` using synchronous SQLAlchemy and `postgresql+psycopg`.
-- [ ] Use `pool_pre_ping=True` and a session factory returning `Session` instances.
-- [ ] Never log or include the database password in errors or `repr`.
-- [ ] Add unit tests constructing the engine (without connecting) and asserting dialect, database name `auth_db`, and session factory creation.
+- [x] Implement `create_engine_and_session_factory(settings)` using synchronous SQLAlchemy and `postgresql+psycopg`.
+- [x] Use `pool_pre_ping=True` and a session factory returning `Session` instances.
+- [x] Never log or include the database password in errors or `repr`.
+- [x] Add unit tests constructing the engine (without connecting) and asserting dialect, database name `auth_db`, and session factory creation.
 
 **Done when:** `pytest tests/auth/unit/infrastructure/test_session.py -q` passes.
 
