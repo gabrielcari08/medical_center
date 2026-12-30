@@ -79,3 +79,16 @@ Cada componente debe alcanzar el estado `healthy` en un máximo de **60 segundos
 ## Contribución
 
 Antes de modificar el repositorio, leer [AGENT.md](AGENT.md). Los identificadores de código se escriben en inglés; los comentarios, docstrings y la documentación principal se escriben en español. Todo cambio debe estar respaldado por una especificación o un plan aprobado.
+
+## Entorno de desarrollo Python (servicios y tests)
+
+El script `scripts/start.py` usa solo la biblioteca estándar y no requiere entorno virtual. Para trabajar en los servicios o ejecutar tests y `ruff`, las dependencias se gestionan desde `pyproject.toml` en un `.venv` local.
+
+En PowerShell, desde la raíz del repositorio:
+
+```powershell
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install --upgrade pip
+python -m pip install fastapi uvicorn pydantic pydantic-settings sqlalchemy alembic "psycopg[binary]" pyjwt argon2-cffi email-validator pytest httpx ruff
+```

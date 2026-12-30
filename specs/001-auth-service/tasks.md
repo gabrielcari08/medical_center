@@ -17,12 +17,12 @@
 - **Files to create/modify:** `pyproject.toml`
 - **Depends on:** None
 
-- [ ] Declare runtime dependencies: `fastapi`, `uvicorn`, `pydantic`, `pydantic-settings`, `sqlalchemy`, `alembic`, `psycopg[binary]`, `pyjwt`, `argon2-cffi`, `email-validator`.
-- [ ] Declare test/dev dependencies: `pytest`, `httpx`, `ruff`.
-- [ ] Add `tests/auth` to pytest `testpaths` while keeping `tests/infrastructure`.
-- [ ] Add `services/auth` to pytest `pythonpath` alongside `.`.
-- [ ] Keep the existing `integration` marker and Ruff configuration.
-- [ ] Install the declared dependencies into the active environment.
+- [x] Declare runtime dependencies: `fastapi`, `uvicorn`, `pydantic`, `pydantic-settings`, `sqlalchemy`, `alembic`, `psycopg[binary]`, `pyjwt`, `argon2-cffi`, `email-validator`.
+- [x] Declare test/dev dependencies: `pytest`, `httpx`, `ruff`.
+- [x] Add `tests/auth` to pytest `testpaths` while keeping `tests/infrastructure`.
+- [x] Add `services/auth` to pytest `pythonpath` alongside `.`.
+- [x] Keep the existing `integration` marker and Ruff configuration.
+- [x] Install the declared dependencies into the active environment.
 
 **Done when:** `python -c "import tomllib; tomllib.load(open('pyproject.toml', 'rb'))"` exits with code `0`, `pytest --markers` lists `integration`, and `python -c "import fastapi, pydantic_settings, sqlalchemy, alembic, psycopg, jwt, argon2, httpx"` exits with code `0`.
 
