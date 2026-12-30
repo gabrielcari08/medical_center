@@ -224,10 +224,10 @@
 - **Files to create/modify:** `services/auth/app/infrastructure/db/__init__.py`, `services/auth/app/infrastructure/db/base.py`, `services/auth/app/infrastructure/db/models/__init__.py`, `services/auth/app/infrastructure/db/models/user_model.py`, `tests/auth/unit/infrastructure/test_user_model.py`
 - **Depends on:** T01, T03
 
-- [ ] Create the SQLAlchemy 2.0 declarative `Base`.
-- [ ] Map the `users` table with `id` integer identity primary key, `email` `VARCHAR(254)` unique and non-null, `password_hash` `VARCHAR(255)` non-null, `role` `VARCHAR(20)` non-null, and `created_at` `TIMESTAMPTZ` non-null with server default `now()`.
-- [ ] Add constraints `uq_users_email`, `ck_users_email_normalized` (`email = lower(email)`), and `ck_users_role` allowing only the four roles.
-- [ ] Add unit tests (no database) asserting table name, columns, nullability, types, and constraint names/expressions.
+- [x] Create the SQLAlchemy 2.0 declarative `Base`.
+- [x] Map the `users` table with `id` integer identity primary key, `email` `VARCHAR(254)` unique and non-null, `password_hash` `VARCHAR(255)` non-null, `role` `VARCHAR(20)` non-null, and `created_at` `TIMESTAMPTZ` non-null with server default `now()`.
+- [x] Add constraints `uq_users_email`, `ck_users_email_normalized` (`email = lower(email)`), and `ck_users_role` allowing only the four roles.
+- [x] Add unit tests (no database) asserting table name, columns, nullability, types, and constraint names/expressions.
 
 **Done when:** `pytest tests/auth/unit/infrastructure/test_user_model.py -q` passes.
 
