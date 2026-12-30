@@ -32,6 +32,7 @@ class InMemoryUserRepository(UserRepository):
         self.add_calls: list[User] = []
         self.save_calls: list[User] = []
         self.count_calls: list[Role] = []
+        self.call_order: list[str] = []
 
     def seed(self, user: User) -> User:
         """Inserta un usuario persistido y completa id/created_at si faltan."""
@@ -50,11 +51,13 @@ class InMemoryUserRepository(UserRepository):
 
     def get_by_id(self, user_id: int) -> User | None:
         self.get_by_id_calls.append(user_id)
+        self.call_order.append(f"get_by_id:{user_id}")
         user = self._users.get(user_id)
         return replace(user) if user is not None else None
 
     def get_by_email(self, email: str) -> User | None:
         self.get_by_email_calls.append(email)
+        self.call_order.append(f"get_by_email:{email}")
         for user in self._users.values():
             if user.email == email:
                 return replace(user)
@@ -62,10 +65,12 @@ class InMemoryUserRepository(UserRepository):
 
     def list_all(self) -> list[User]:
         self.list_all_calls += 1
+        self.call_order.append("list_all")
         return [replace(user) for _, user in sorted(self._users.items())]
 
     def add(self, user: User) -> User:
         self.add_calls.append(replace(user))
+        self.call_order.append(f"add:{user.email}")
         if self.duplicate_on_add or any(
             existing.email == user.email for existing in self._users.values()
         ):
@@ -86,6 +91,7 @@ class InMemoryUserRepository(UserRepository):
 
     def save(self, user: User) -> User:
         self.save_calls.append(replace(user))
+        self.call_order.append(f"save:{user.id}")
         if user.id is None or user.id not in self._users:
             raise UserNotFoundException
         persisted = User(
@@ -100,6 +106,7 @@ class InMemoryUserRepository(UserRepository):
 
     def count_users_with_role_for_update(self, role: Role) -> int:
         self.count_calls.append(role)
+        self.call_order.append(f"count_users_with_role_for_update:{role.value}")
         if role in self.role_count_overrides:
             return self.role_count_overrides[role]
         return sum(1 for user in self._users.values() if user.role is role)

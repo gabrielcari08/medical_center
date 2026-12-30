@@ -193,13 +193,13 @@
 - **Files to create/modify:** `services/auth/app/application/use_cases/user/assign_role_use_case.py`, `tests/auth/unit/application/test_assign_role_use_case.py`
 - **Depends on:** T03, T05, T09
 
-- [ ] Reject self-role changes before target lookup with `SelfRoleChangeException`.
-- [ ] Lock and count admin rows through `count_users_with_role_for_update(Role.ADMIN)` before evaluating the target role.
-- [ ] Raise `UserNotFoundException` when the target id does not exist.
-- [ ] Treat assigning the same role as a successful idempotent no-op returning the user summary.
-- [ ] Reject demoting the only remaining admin with `LastAdminProtectionException`.
-- [ ] Apply `target.change_role(new_role)` and persist through `repository.save`.
-- [ ] Add unit tests for all well/bad role scenarios, call ordering (lock before save), idempotency, and protection of the last admin.
+- [x] Reject self-role changes before target lookup with `SelfRoleChangeException`.
+- [x] Lock and count admin rows through `count_users_with_role_for_update(Role.ADMIN)` before evaluating the target role.
+- [x] Raise `UserNotFoundException` when the target id does not exist.
+- [x] Treat assigning the same role as a successful idempotent no-op returning the user summary.
+- [x] Reject demoting the only remaining admin with `LastAdminProtectionException`.
+- [x] Apply `target.change_role(new_role)` and persist through `repository.save`.
+- [x] Add unit tests for all well/bad role scenarios, call ordering (lock before save), idempotency, and protection of the last admin.
 
 **Done when:** `pytest tests/auth/unit/application/test_assign_role_use_case.py -q` passes.
 
@@ -210,10 +210,10 @@
 - **Files to create/modify:** `services/auth/app/application/use_cases/user/bootstrap_admin_use_case.py`, `tests/auth/unit/application/test_bootstrap_admin_use_case.py`
 - **Depends on:** T05, T07, T09
 
-- [ ] If the email is unused, hash the password and create a user with role `admin`.
-- [ ] If the email belongs to an existing admin, return that account as an idempotent success.
-- [ ] If the email belongs to a non-admin account, raise `DuplicateEmailException` without changing its role.
-- [ ] Add unit tests for creation, idempotent existing admin, and non-admin email conflict.
+- [x] If the email is unused, hash the password and create a user with role `admin`.
+- [x] If the email belongs to an existing admin, return that account as an idempotent success.
+- [x] If the email belongs to a non-admin account, raise `DuplicateEmailException` without changing its role.
+- [x] Add unit tests for creation, idempotent existing admin, and non-admin email conflict.
 
 **Done when:** `pytest tests/auth/unit/application/test_bootstrap_admin_use_case.py -q` passes.
 
