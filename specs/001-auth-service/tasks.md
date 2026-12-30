@@ -163,12 +163,12 @@
 - **Files to create/modify:** `services/auth/app/application/use_cases/user/login_user_use_case.py`, `tests/auth/unit/application/test_login_user_use_case.py`
 - **Depends on:** T05, T07, T08, T09
 
-- [ ] Look up the user by normalized email.
-- [ ] For unknown email, verify against the dummy Argon2 hash and raise `InvalidCredentialsException`.
-- [ ] For wrong password, raise the same `InvalidCredentialsException` with the same message as unknown email.
-- [ ] On success, issue a token with the user id and current role and return `LoginOutput` with `expiresIn=3600`.
-- [ ] Do not implement lockout or attempt counters.
-- [ ] Add unit tests for valid login, unknown email, wrong password, identical error behavior, repeated failures followed by success, and independent tokens on consecutive logins.
+- [x] Look up the user by normalized email.
+- [x] For unknown email, verify against the dummy Argon2 hash and raise `InvalidCredentialsException`.
+- [x] For wrong password, raise the same `InvalidCredentialsException` with the same message as unknown email.
+- [x] On success, issue a token with the user id and current role and return `LoginOutput` with `expiresIn=3600`.
+- [x] Do not implement lockout or attempt counters.
+- [x] Add unit tests for valid login, unknown email, wrong password, identical error behavior, repeated failures followed by success, and independent tokens on consecutive logins.
 
 **Done when:** `pytest tests/auth/unit/application/test_login_user_use_case.py -q` passes.
 
@@ -179,10 +179,10 @@
 - **Files to create/modify:** `services/auth/app/application/use_cases/user/get_profile_use_case.py`, `services/auth/app/application/use_cases/user/logout_use_case.py`, `services/auth/app/application/use_cases/user/list_users_use_case.py`, `tests/auth/unit/application/test_profile_logout_list_use_cases.py`
 - **Depends on:** T05, T09
 
-- [ ] Implement `GetProfileUseCase` mapping the persisted account to `UserProfileOutput`; raise `InvalidTokenException` if the token subject no longer exists.
-- [ ] Implement `LogoutUseCase` with no state change.
-- [ ] Implement `ListUsersUseCase` returning all users as summaries ordered by id, with no pagination or filters.
-- [ ] Add unit tests asserting profile fields and absence of password data, empty logout behavior, missing-user profile rejection, and complete ordered summary list.
+- [x] Implement `GetProfileUseCase` mapping the persisted account to `UserProfileOutput`; raise `InvalidTokenException` if the token subject no longer exists.
+- [x] Implement `LogoutUseCase` with no state change.
+- [x] Implement `ListUsersUseCase` returning all users as summaries ordered by id, with no pagination or filters.
+- [x] Add unit tests asserting profile fields and absence of password data, empty logout behavior, missing-user profile rejection, and complete ordered summary list.
 
 **Done when:** `pytest tests/auth/unit/application/test_profile_logout_list_use_cases.py -q` passes.
 
