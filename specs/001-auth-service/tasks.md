@@ -147,12 +147,12 @@
 - **Files to create/modify:** `services/auth/app/application/use_cases/__init__.py`, `services/auth/app/application/use_cases/user/__init__.py`, `services/auth/app/application/use_cases/user/register_user_use_case.py`, `tests/auth/conftest.py`, `tests/auth/unit/application/test_register_user_use_case.py`
 - **Depends on:** T03, T04, T05, T07
 
-- [ ] Implement the in-memory fake `UserRepository`, fake `PasswordHasher`, and fake `TokenService` fixtures in `tests/auth/conftest.py`.
-- [ ] Implement `RegisterUserUseCase` using constructor-injected `UserRepository` and `PasswordHasher`.
-- [ ] Check duplicate email before hashing/persisting and raise `DuplicateEmailException`.
-- [ ] Persist the new account with default role `patient`; catch race-equivalent duplicate from `repository.add`.
-- [ ] Return a public profile DTO without credentials or token.
-- [ ] Add unit tests for successful registration, normalized duplicate rejection, repository duplicate translation, and no token in output.
+- [x] Implement the in-memory fake `UserRepository`, fake `PasswordHasher`, and fake `TokenService` fixtures in `tests/auth/conftest.py`.
+- [x] Implement `RegisterUserUseCase` using constructor-injected `UserRepository` and `PasswordHasher`.
+- [x] Check duplicate email before hashing/persisting and raise `DuplicateEmailException`.
+- [x] Persist the new account with default role `patient`; catch race-equivalent duplicate from `repository.add`.
+- [x] Return a public profile DTO without credentials or token.
+- [x] Add unit tests for successful registration, normalized duplicate rejection, repository duplicate translation, and no token in output.
 
 **Done when:** `pytest tests/auth/unit/application/test_register_user_use_case.py -q` passes.
 
