@@ -339,11 +339,11 @@
 - **Files to create/modify:** `services/auth/app/entrypoints/api/v1/dependencies.py`, `tests/auth/unit/api/test_dependencies.py`
 - **Depends on:** T06, T07, T08, T09, T10, T11, T12, T13, T21
 
-- [ ] Implement settings, per-request DB session (begin/commit/rollback/close), repository, password hasher, token service, and use-case provider dependencies.
-- [ ] Implement `get_current_token_payload` using `HTTPBearer(auto_error=False)`: missing credentials or non-Bearer scheme → `InvalidTokenException`; otherwise verify via `TokenService`.
-- [ ] Implement `require_admin` raising `ForbiddenException` when the token role is not `admin`.
-- [ ] Authorization must use the token role claim, not the database role.
-- [ ] Add unit tests for missing/malformed/invalid/expired credentials, valid token payload extraction, admin acceptance, and non-admin rejection (patient, receptionist, doctor).
+- [x] Implement settings, per-request DB session (begin/commit/rollback/close), repository, password hasher, token service, and use-case provider dependencies.
+- [x] Implement `get_current_token_payload` using `HTTPBearer(auto_error=False)`: missing credentials or non-Bearer scheme → `InvalidTokenException`; otherwise verify via `TokenService`.
+- [x] Implement `require_admin` raising `ForbiddenException` when the token role is not `admin`.
+- [x] Authorization must use the token role claim, not the database role.
+- [x] Add unit tests for missing/malformed/invalid/expired credentials, valid token payload extraction, admin acceptance, and non-admin rejection (patient, receptionist, doctor).
 
 **Done when:** `pytest tests/auth/unit/api/test_dependencies.py -q` passes.
 
