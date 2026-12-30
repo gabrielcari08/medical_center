@@ -49,12 +49,12 @@
 - **Files to create/modify:** `services/auth/app/__init__.py`, `services/auth/app/domain/__init__.py`, `services/auth/app/domain/entities/__init__.py`, `services/auth/app/domain/entities/user.py`, `tests/auth/unit/domain/test_user_entity.py`
 - **Depends on:** T01
 
-- [ ] Create `Role` as a `StrEnum` with `admin`, `receptionist`, `patient`, `doctor`.
-- [ ] Create the `User` dataclass with `id`, `email`, `password_hash`, `role`, `created_at`.
-- [ ] Enforce invariants in `__post_init__`: non-empty valid lower-case email, non-empty hash, valid `Role`, positive id when present, timezone-aware `created_at` when present, and both `id`/`created_at` either unset (unsaved) or set (persisted).
-- [ ] Implement `change_role(new_role)` validating that the new role is a `Role` member.
-- [ ] Do not import Pydantic, FastAPI, SQLAlchemy, PyJWT, or Argon2 in the entity.
-- [ ] Add unit tests for valid persisted/unsaved users, every invariant violation, and `change_role`.
+- [x] Create `Role` as a `StrEnum` with `admin`, `receptionist`, `patient`, `doctor`.
+- [x] Create the `User` dataclass with `id`, `email`, `password_hash`, `role`, `created_at`.
+- [x] Enforce invariants in `__post_init__`: non-empty valid lower-case email, non-empty hash, valid `Role`, positive id when present, timezone-aware `created_at` when present, and both `id`/`created_at` either unset (unsaved) or set (persisted).
+- [x] Implement `change_role(new_role)` validating that the new role is a `Role` member.
+- [x] Do not import Pydantic, FastAPI, SQLAlchemy, PyJWT, or Argon2 in the entity.
+- [x] Add unit tests for valid persisted/unsaved users, every invariant violation, and `change_role`.
 
 **Done when:** `pytest tests/auth/unit/domain/test_user_entity.py -q` passes.
 
