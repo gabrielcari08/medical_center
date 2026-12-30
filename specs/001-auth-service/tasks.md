@@ -131,12 +131,12 @@
 - **Files to create/modify:** `services/auth/app/infrastructure/services/jwt_token_service.py`, `tests/auth/unit/infrastructure/test_jwt_token_service.py`
 - **Depends on:** T01, T04
 
-- [ ] Implement `JwtTokenService(TokenService)` using PyJWT with HS256 and a 60-minute TTL.
-- [ ] Issue claims `sub` (string integer user id), `role`, `iat`, and `exp`.
-- [ ] Verify using only `algorithms=["HS256"]` and require `sub`, `role`, `iat`, and `exp`.
-- [ ] Map expired tokens to `TokenExpiredException`; map invalid signature, malformed tokens, missing claims, invalid role values, and invalid `sub` to `InvalidTokenException`.
-- [ ] Do not implement refresh tokens or revocation.
-- [ ] Add unit tests for issued claims/TTL, valid verification, expired token, tampered token, wrong secret, missing claims, invalid role, and non-integer `sub`.
+- [x] Implement `JwtTokenService(TokenService)` using PyJWT with HS256 and a 60-minute TTL.
+- [x] Issue claims `sub` (string integer user id), `role`, `iat`, and `exp`.
+- [x] Verify using only `algorithms=["HS256"]` and require `sub`, `role`, `iat`, and `exp`.
+- [x] Map expired tokens to `TokenExpiredException`; map invalid signature, malformed tokens, missing claims, invalid role values, and invalid `sub` to `InvalidTokenException`.
+- [x] Do not implement refresh tokens or revocation.
+- [x] Add unit tests for issued claims/TTL, valid verification, expired token, tampered token, wrong secret, missing claims, invalid role, and non-integer `sub`.
 
 **Done when:** `pytest tests/auth/unit/infrastructure/test_jwt_token_service.py -q` passes.
 
