@@ -100,13 +100,13 @@
 - **Files to create/modify:** `services/auth/app/config.py`, `tests/auth/unit/infrastructure/test_settings.py`
 - **Depends on:** T01, T02
 
-- [ ] Implement `Settings` with `AUTH_DB_USER`, `AUTH_DB_PASSWORD`, `AUTH_DB_HOST="postgres"`, `AUTH_DB_PORT=5432`, and `AUTH_JWT_SECRET`.
-- [ ] Use `SecretStr` for secret fields and ensure secrets are excluded from `repr`.
-- [ ] Reject missing values, placeholder secrets starting with `change_me`, JWT secrets shorter than 32 characters, and invalid ports.
-- [ ] Keep database name `auth_db`, HS256 algorithm, 60-minute token TTL, and default role `patient` as fixed constants/values, not environment variables.
-- [ ] Provide a derived SQLAlchemy URL using `postgresql+psycopg` without logging it.
-- [ ] Implement `BootstrapAdminSettings` requiring `AUTH_BOOTSTRAP_ADMIN_EMAIL` and `AUTH_BOOTSTRAP_ADMIN_PASSWORD` only when explicitly built by the CLI.
-- [ ] Add unit tests for valid settings, every validation failure, defaults, and secret redaction.
+- [x] Implement `Settings` with `AUTH_DB_USER`, `AUTH_DB_PASSWORD`, `AUTH_DB_HOST="postgres"`, `AUTH_DB_PORT=5432`, and `AUTH_JWT_SECRET`.
+- [x] Use `SecretStr` for secret fields and ensure secrets are excluded from `repr`.
+- [x] Reject missing values, placeholder secrets starting with `change_me`, JWT secrets shorter than 32 characters, and invalid ports.
+- [x] Keep database name `auth_db`, HS256 algorithm, 60-minute token TTL, and default role `patient` as fixed constants/values, not environment variables.
+- [x] Provide a derived SQLAlchemy URL using `postgresql+psycopg` without logging it.
+- [x] Implement `BootstrapAdminSettings` requiring `AUTH_BOOTSTRAP_ADMIN_EMAIL` and `AUTH_BOOTSTRAP_ADMIN_PASSWORD` only when explicitly built by the CLI.
+- [x] Add unit tests for valid settings, every validation failure, defaults, and secret redaction.
 
 **Done when:** `pytest tests/auth/unit/infrastructure/test_settings.py -q` passes.
 

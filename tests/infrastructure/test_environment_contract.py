@@ -39,7 +39,7 @@ EXPECTED_NON_SECRET_DEFAULTS = {
     "POSTGRES_USER": "medical_admin",
     "POSTGRES_DB": "postgres",
     "AUTH_DB_USER": "auth_service",
-    "AUTH_BOOTSTRAP_ADMIN_EMAIL": "admin@medical-center.local",
+    "AUTH_BOOTSTRAP_ADMIN_EMAIL": "admin@medical-center.example",
     "USERS_DB_USER": "users_service",
     "DOCTORS_DB_USER": "doctors_service",
 }
