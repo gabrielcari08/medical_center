@@ -17,6 +17,9 @@ REQUIRED_VARIABLES = {
     "POSTGRES_DB",
     "AUTH_DB_USER",
     "AUTH_DB_PASSWORD",
+    "AUTH_JWT_SECRET",
+    "AUTH_BOOTSTRAP_ADMIN_EMAIL",
+    "AUTH_BOOTSTRAP_ADMIN_PASSWORD",
     "USERS_DB_USER",
     "USERS_DB_PASSWORD",
     "DOCTORS_DB_USER",
@@ -26,6 +29,8 @@ REQUIRED_VARIABLES = {
 SECRET_VARIABLES = [
     "POSTGRES_PASSWORD",
     "AUTH_DB_PASSWORD",
+    "AUTH_JWT_SECRET",
+    "AUTH_BOOTSTRAP_ADMIN_PASSWORD",
     "USERS_DB_PASSWORD",
     "DOCTORS_DB_PASSWORD",
 ]
@@ -34,6 +39,7 @@ EXPECTED_NON_SECRET_DEFAULTS = {
     "POSTGRES_USER": "medical_admin",
     "POSTGRES_DB": "postgres",
     "AUTH_DB_USER": "auth_service",
+    "AUTH_BOOTSTRAP_ADMIN_EMAIL": "admin@medical-center.local",
     "USERS_DB_USER": "users_service",
     "DOCTORS_DB_USER": "doctors_service",
 }
@@ -84,6 +90,10 @@ def test_secret_values_are_placeholders(variable: str) -> None:
     value = read_env_example()[variable]
     assert value.startswith("change_me_")
     assert len(value) > len("change_me_")
+
+
+def test_jwt_secret_placeholder_is_at_least_32_characters() -> None:
+    assert len(read_env_example()["AUTH_JWT_SECRET"]) >= 32
 
 
 def test_non_secret_defaults_match_contract() -> None:

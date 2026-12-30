@@ -33,12 +33,12 @@
 - **Files to create/modify:** `.env.example`, `tests/infrastructure/test_environment_contract.py`
 - **Depends on:** None
 
-- [ ] Add `AUTH_JWT_SECRET` with a `change_me_...` placeholder of at least 32 characters.
-- [ ] Add `AUTH_BOOTSTRAP_ADMIN_EMAIL` with a non-secret default (for example `admin@medical-center.local`).
-- [ ] Add `AUTH_BOOTSTRAP_ADMIN_PASSWORD` with a `change_me_...` placeholder.
-- [ ] Keep the existing nine database/administrator variables unchanged.
-- [ ] Update the environment contract test expected variable set, secret list, and non-secret defaults.
-- [ ] Do not add real secrets to any tracked file.
+- [x] Add `AUTH_JWT_SECRET` with a `change_me_...` placeholder of at least 32 characters.
+- [x] Add `AUTH_BOOTSTRAP_ADMIN_EMAIL` with a non-secret default (for example `admin@medical-center.local`).
+- [x] Add `AUTH_BOOTSTRAP_ADMIN_PASSWORD` with a `change_me_...` placeholder.
+- [x] Keep the existing nine database/administrator variables unchanged.
+- [x] Update the environment contract test expected variable set, secret list, and non-secret defaults.
+- [x] Do not add real secrets to any tracked file.
 
 **Done when:** `pytest tests/infrastructure/test_environment_contract.py -q` passes.
 
