@@ -323,12 +323,12 @@
 - **Files to create/modify:** `services/auth/app/main.py`, `services/auth/app/entrypoints/__init__.py`, `services/auth/app/entrypoints/api/__init__.py`, `services/auth/app/entrypoints/api/v1/__init__.py`, `services/auth/app/entrypoints/api/v1/error_handlers.py`, `tests/auth/unit/api/test_error_handlers.py`
 - **Depends on:** T01, T04, T05
 
-- [ ] Create the FastAPI application factory in `main.py` and register `/health` returning `200 {"status": "ok"}`.
-- [ ] Implement uniform error envelope `{"error": {"code", "message", "details"}}`.
-- [ ] Map: `DuplicateEmailException` → 409 `EMAIL_ALREADY_EXISTS`; `InvalidCredentialsException` → 401 `INVALID_CREDENTIALS`; `InvalidTokenException` → 401 `INVALID_TOKEN`/`UNAUTHENTICATED`; `TokenExpiredException` → 401 `TOKEN_EXPIRED`; `ForbiddenException` → 403 `FORBIDDEN`; `SelfRoleChangeException` → 409 `SELF_ROLE_CHANGE_NOT_ALLOWED`; `LastAdminProtectionException` → 409 `LAST_ADMIN_PROTECTED`; `UserNotFoundException` → 404 `USER_NOT_FOUND`.
-- [ ] Map request validation errors to 422 `VALIDATION_ERROR` including only field path, type, and message — never the submitted value.
-- [ ] Map unhandled exceptions to generic 500 `INTERNAL_ERROR` without stack traces or secrets.
-- [ ] Add unit/API tests for health and every error mapping, including a password canary absent from validation errors.
+- [x] Create the FastAPI application factory in `main.py` and register `/health` returning `200 {"status": "ok"}`.
+- [x] Implement uniform error envelope `{"error": {"code", "message", "details"}}`.
+- [x] Map: `DuplicateEmailException` → 409 `EMAIL_ALREADY_EXISTS`; `InvalidCredentialsException` → 401 `INVALID_CREDENTIALS`; `InvalidTokenException` → 401 `INVALID_TOKEN`/`UNAUTHENTICATED`; `TokenExpiredException` → 401 `TOKEN_EXPIRED`; `ForbiddenException` → 403 `FORBIDDEN`; `SelfRoleChangeException` → 409 `SELF_ROLE_CHANGE_NOT_ALLOWED`; `LastAdminProtectionException` → 409 `LAST_ADMIN_PROTECTED`; `UserNotFoundException` → 404 `USER_NOT_FOUND`.
+- [x] Map request validation errors to 422 `VALIDATION_ERROR` including only field path, type, and message — never the submitted value.
+- [x] Map unhandled exceptions to generic 500 `INTERNAL_ERROR` without stack traces or secrets.
+- [x] Add unit/API tests for health and every error mapping, including a password canary absent from validation errors.
 
 **Done when:** `pytest tests/auth/unit/api/test_error_handlers.py -q` passes.
 
