@@ -65,13 +65,13 @@
 - **Files to create/modify:** `services/auth/app/domain/repositories/__init__.py`, `services/auth/app/domain/repositories/user_repository.py`, `services/auth/app/domain/services/__init__.py`, `services/auth/app/domain/services/password_hasher.py`, `services/auth/app/domain/services/token_service.py`, `services/auth/app/domain/exceptions/__init__.py`, `services/auth/app/domain/exceptions/auth_exceptions.py`, `services/auth/app/domain/exceptions/user_exceptions.py`, `tests/auth/unit/domain/test_domain_contracts.py`
 - **Depends on:** T03
 
-- [ ] Define `UserRepository` abstract methods: `get_by_id`, `get_by_email`, `list_all`, `add`, `save`, `count_users_with_role_for_update`.
-- [ ] Define `PasswordHasher` abstract methods: `hash`, `verify`.
-- [ ] Define `TokenPayload` frozen dataclass with `user_id`, `role`, `expires_at`.
-- [ ] Define `TokenService` abstract methods: `issue`, `verify`.
-- [ ] Define `auth_exceptions.py`: `InvalidCredentialsException`, `InvalidTokenException`, `TokenExpiredException`, `ForbiddenException`.
-- [ ] Define `user_exceptions.py`: `DuplicateEmailException`, `UserNotFoundException`, `SelfRoleChangeException`, `LastAdminProtectionException`.
-- [ ] Add tests that abstract classes cannot be instantiated and exception classes are distinct domain exceptions.
+- [x] Define `UserRepository` abstract methods: `get_by_id`, `get_by_email`, `list_all`, `add`, `save`, `count_users_with_role_for_update`.
+- [x] Define `PasswordHasher` abstract methods: `hash`, `verify`.
+- [x] Define `TokenPayload` frozen dataclass with `user_id`, `role`, `expires_at`.
+- [x] Define `TokenService` abstract methods: `issue`, `verify`.
+- [x] Define `auth_exceptions.py`: `InvalidCredentialsException`, `InvalidTokenException`, `TokenExpiredException`, `ForbiddenException`.
+- [x] Define `user_exceptions.py`: `DuplicateEmailException`, `UserNotFoundException`, `SelfRoleChangeException`, `LastAdminProtectionException`.
+- [x] Add tests that abstract classes cannot be instantiated and exception classes are distinct domain exceptions.
 
 **Done when:** `pytest tests/auth/unit/domain/test_domain_contracts.py -q` passes.
 
