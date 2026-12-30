@@ -117,10 +117,10 @@
 - **Files to create/modify:** `services/auth/app/infrastructure/__init__.py`, `services/auth/app/infrastructure/services/__init__.py`, `services/auth/app/infrastructure/services/argon2_password_hasher.py`, `tests/auth/unit/infrastructure/test_argon2_password_hasher.py`
 - **Depends on:** T01, T04
 
-- [ ] Implement `Argon2PasswordHasher(PasswordHasher)` using `argon2-cffi` Argon2id with random salts.
-- [ ] Return `False` from `verify` for wrong passwords and malformed hashes instead of raising.
-- [ ] Include a precomputed valid dummy Argon2id hash constant for login timing equalization.
-- [ ] Add unit tests for hash/verify success, wrong password, malformed hash, and different hashes for the same password.
+- [x] Implement `Argon2PasswordHasher(PasswordHasher)` using `argon2-cffi` Argon2id with random salts.
+- [x] Return `False` from `verify` for wrong passwords and malformed hashes instead of raising.
+- [x] Include a precomputed valid dummy Argon2id hash constant for login timing equalization.
+- [x] Add unit tests for hash/verify success, wrong password, malformed hash, and different hashes for the same password.
 
 **Done when:** `pytest tests/auth/unit/infrastructure/test_argon2_password_hasher.py -q` passes.
 
