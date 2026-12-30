@@ -82,14 +82,14 @@
 - **Files to create/modify:** `services/auth/app/application/__init__.py`, `services/auth/app/application/dtos/__init__.py`, `services/auth/app/application/dtos/user_dtos.py`, `services/auth/app/application/dtos/auth_dtos.py`, `tests/auth/unit/application/test_dtos.py`
 - **Depends on:** T01, T03
 
-- [ ] Create `RegisterUserInput` with normalized email (strip + lower-case before `EmailStr` validation), password policy (at least 8 characters, one letter, one number), and `extra="forbid"`.
-- [ ] Ensure a `role` field in `RegisterUserInput` is rejected as an extra field.
-- [ ] Create `LoginInput` with normalized email and non-empty password; login must not re-apply the registration password complexity policy.
-- [ ] Create `UserProfileOutput`/`RegisterUserOutput` with `id`, `email`, `role`, `createdAt`.
-- [ ] Create `UserSummaryOutput` with `id`, `email`, `role`.
-- [ ] Create `AssignRoleInput` accepting only `Role` values with `extra="forbid"`.
-- [ ] Create `LoginOutput` with `accessToken`, `tokenType="bearer"`, `expiresIn=3600` using camelCase aliases.
-- [ ] Add unit tests for normalization, policy failures, role rejection in registration, valid/invalid roles, extra fields, and camelCase serialization.
+- [x] Create `RegisterUserInput` with normalized email (strip + lower-case before `EmailStr` validation), password policy (at least 8 characters, one letter, one number), and `extra="forbid"`.
+- [x] Ensure a `role` field in `RegisterUserInput` is rejected as an extra field.
+- [x] Create `LoginInput` with normalized email and non-empty password; login must not re-apply the registration password complexity policy.
+- [x] Create `UserProfileOutput`/`RegisterUserOutput` with `id`, `email`, `role`, `createdAt`.
+- [x] Create `UserSummaryOutput` with `id`, `email`, `role`.
+- [x] Create `AssignRoleInput` accepting only `Role` values with `extra="forbid"`.
+- [x] Create `LoginOutput` with `accessToken`, `tokenType="bearer"`, `expiresIn=3600` using camelCase aliases.
+- [x] Add unit tests for normalization, policy failures, role rejection in registration, valid/invalid roles, extra fields, and camelCase serialization.
 
 **Done when:** `pytest tests/auth/unit/application/test_dtos.py -q` passes.
 
