@@ -14,6 +14,7 @@ from app.domain.exceptions.user_exceptions import (
 from app.infrastructure.db.models.user_model import UserModel
 from app.infrastructure.repositories.postgres_user_repository import PostgresUserRepository
 from sqlalchemy import select
+from sqlalchemy.exc import OperationalError
 from sqlalchemy.orm import Session, sessionmaker
 
 pytestmark = pytest.mark.integration
@@ -236,3 +237,85 @@ def test_save_missing_user_raises_user_not_found(db_session: Session) -> None:
 
     with pytest.raises(UserNotFoundException):
         repository.save(missing)
+
+
+def test_count_users_with_role_for_update_returns_zero_for_no_admins(
+    db_session: Session,
+) -> None:
+    _seed_user(db_session, email="patient@example.com", role=Role.PATIENT)
+    _seed_user(db_session, email="doctor@example.com", role=Role.DOCTOR)
+    repository = PostgresUserRepository(db_session)
+
+    assert repository.count_users_with_role_for_update(Role.ADMIN) == 0
+
+
+def test_count_users_with_role_for_update_returns_one_admin(
+    db_session: Session,
+) -> None:
+    _seed_user(db_session, email="admin@example.com", role=Role.ADMIN)
+    _seed_user(db_session, email="patient@example.com", role=Role.PATIENT)
+    repository = PostgresUserRepository(db_session)
+
+    assert repository.count_users_with_role_for_update(Role.ADMIN) == 1
+
+
+def test_count_users_with_role_for_update_returns_multiple_admins(
+    db_session: Session,
+) -> None:
+    _seed_user(db_session, email="admin1@example.com", role=Role.ADMIN)
+    _seed_user(db_session, email="admin2@example.com", role=Role.ADMIN)
+    _seed_user(db_session, email="admin3@example.com", role=Role.ADMIN)
+    _seed_user(db_session, email="patient@example.com", role=Role.PATIENT)
+    repository = PostgresUserRepository(db_session)
+
+    assert repository.count_users_with_role_for_update(Role.ADMIN) == 3
+
+
+def test_count_users_with_role_for_update_counts_non_admin_roles(
+    db_session: Session,
+) -> None:
+    _seed_user(db_session, email="admin@example.com", role=Role.ADMIN)
+    _seed_user(db_session, email="patient1@example.com", role=Role.PATIENT)
+    _seed_user(db_session, email="patient2@example.com", role=Role.PATIENT)
+    _seed_user(db_session, email="doctor@example.com", role=Role.DOCTOR)
+    _seed_user(db_session, email="reception@example.com", role=Role.RECEPTIONIST)
+    repository = PostgresUserRepository(db_session)
+
+    assert repository.count_users_with_role_for_update(Role.PATIENT) == 2
+    assert repository.count_users_with_role_for_update(Role.DOCTOR) == 1
+    assert repository.count_users_with_role_for_update(Role.RECEPTIONIST) == 1
+    assert repository.count_users_with_role_for_update(Role.ADMIN) == 1
+
+
+def test_count_users_with_role_for_update_locks_rows_until_transaction_end(
+    db_session: Session,
+    session_factory: sessionmaker[Session],
+) -> None:
+    admin = _seed_user(db_session, email="locked-admin@example.com", role=Role.ADMIN)
+    repository = PostgresUserRepository(db_session)
+
+    assert repository.count_users_with_role_for_update(Role.ADMIN) == 1
+    assert db_session.in_transaction()
+
+    with session_factory() as contender:
+        with pytest.raises(OperationalError) as exc_info:
+            contender.execute(
+                select(UserModel.id)
+                .where(UserModel.role == Role.ADMIN.value)
+                .with_for_update(nowait=True)
+            )
+        assert getattr(exc_info.value.orig, "sqlstate", None) == "55P03"
+        contender.rollback()
+
+        db_session.rollback()
+        locked_ids = (
+            contender.execute(
+                select(UserModel.id)
+                .where(UserModel.role == Role.ADMIN.value)
+                .with_for_update(nowait=True)
+            )
+            .scalars()
+            .all()
+        )
+        assert locked_ids == [admin.id]
+        contender.rollback()

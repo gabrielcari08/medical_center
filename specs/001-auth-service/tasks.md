@@ -309,9 +309,9 @@
 - **Files to create/modify:** `services/auth/app/infrastructure/repositories/postgres_user_repository.py`, `tests/auth/integration/test_postgres_user_repository.py`
 - **Depends on:** T19
 
-- [ ] Implement `count_users_with_role_for_update(role)` as a `SELECT` over rows of that role with `FOR UPDATE`, returning the row count.
-- [ ] Ensure it participates in the caller's current transaction and does not commit.
-- [ ] Add integration tests for counts of zero, one, and multiple admins and for non-admin role counts.
+- [x] Implement `count_users_with_role_for_update(role)` as a `SELECT` over rows of that role with `FOR UPDATE`, returning the row count.
+- [x] Ensure it participates in the caller's current transaction and does not commit.
+- [x] Add integration tests for counts of zero, one, and multiple admins and for non-admin role counts.
 - [ ] Concurrency behavior of the lock is verified by T28.
 
 **Done when:** `pytest -m integration tests/auth/integration/test_postgres_user_repository.py -q -k "count"` passes when Docker is available.
