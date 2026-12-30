@@ -267,11 +267,11 @@
 - **Files to create/modify:** `tests/auth/integration/conftest.py`, `tests/auth/integration/test_migrations.py`
 - **Depends on:** T01, T15, T16
 
-- [ ] Start a disposable PostgreSQL container for integration tests (via Docker Compose or Docker CLI) with a loopback-only ephemeral port, a dedicated project/container name, and a generated test password file; never touch the normal `medical-center` project or its volume.
-- [ ] Provide fixtures for the test database URL, engine, session factory, and migration execution (`alembic upgrade head`), cleaning up containers/volumes after the session.
-- [ ] Skip integration tests when Docker is not available, without masking test failures when Docker is present.
-- [ ] Add `test_migrations.py` asserting upgrade creates `users` with identity id, unique email, lower-case email check, role check, and timestamptz `created_at`; assert downgrade drops the table.
-- [ ] Never print database passwords in fixture errors or logs.
+- [x] Start a disposable PostgreSQL container for integration tests (via Docker Compose or Docker CLI) with a loopback-only ephemeral port, a dedicated project/container name, and a generated test password file; never touch the normal `medical-center` project or its volume.
+- [x] Provide fixtures for the test database URL, engine, session factory, and migration execution (`alembic upgrade head`), cleaning up containers/volumes after the session.
+- [x] Skip integration tests when Docker is not available, without masking test failures when Docker is present.
+- [x] Add `test_migrations.py` asserting upgrade creates `users` with identity id, unique email, lower-case email check, role check, and timestamptz `created_at`; assert downgrade drops the table.
+- [x] Never print database passwords in fixture errors or logs.
 
 **Done when:** `pytest -m integration tests/auth/integration/test_migrations.py -q` passes when Docker is available and makes no changes to the normal `medical-center` project.
 
