@@ -282,9 +282,9 @@
 - **Files to create/modify:** `services/auth/app/infrastructure/repositories/__init__.py`, `services/auth/app/infrastructure/repositories/postgres_user_repository.py`, `tests/auth/integration/test_postgres_user_repository.py`
 - **Depends on:** T04, T17
 
-- [ ] Implement `get_by_id`, `get_by_email`, and `list_all` mapping ORM models to `User` domain entities.
-- [ ] `list_all` orders by `id` ascending with no pagination or filtering.
-- [ ] Add integration tests seeding rows via the ORM model/session and asserting correct entity mapping, lookup by id and normalized email, missing returns `None`, and ordered complete list.
+- [x] Implement `get_by_id`, `get_by_email`, and `list_all` mapping ORM models to `User` domain entities.
+- [x] `list_all` orders by `id` ascending with no pagination or filtering.
+- [x] Add integration tests seeding rows via the ORM model/session and asserting correct entity mapping, lookup by id and normalized email, missing returns `None`, and ordered complete list.
 
 **Done when:** `pytest -m integration tests/auth/integration/test_postgres_user_repository.py -q -k "get or list"` passes when Docker is available.
 
@@ -295,10 +295,10 @@
 - **Files to create/modify:** `services/auth/app/infrastructure/repositories/postgres_user_repository.py`, `tests/auth/integration/test_postgres_user_repository.py`
 - **Depends on:** T18
 
-- [ ] Implement `add`: persist unsaved `User`, let PostgreSQL assign `id` and `created_at`, return the persisted entity.
-- [ ] Catch unique-email violations and raise `DuplicateEmailException`; ensure the session is left for the caller's rollback.
-- [ ] Implement `save`: update the persisted user's mutable `role`, return updated entity, and raise `UserNotFoundException` when the id is missing.
-- [ ] Add integration tests for id generation, `created_at` UTC persistence, duplicate email translation, role updates, and missing-target save.
+- [x] Implement `add`: persist unsaved `User`, let PostgreSQL assign `id` and `created_at`, return the persisted entity.
+- [x] Catch unique-email violations and raise `DuplicateEmailException`; ensure the session is left for the caller's rollback.
+- [x] Implement `save`: update the persisted user's mutable `role`, return updated entity, and raise `UserNotFoundException` when the id is missing.
+- [x] Add integration tests for id generation, `created_at` UTC persistence, duplicate email translation, role updates, and missing-target save.
 
 **Done when:** `pytest -m integration tests/auth/integration/test_postgres_user_repository.py -q -k "add or save or duplicate"` passes when Docker is available.
 
