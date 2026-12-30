@@ -252,11 +252,11 @@
 - **Files to create/modify:** `services/auth/alembic.ini`, `services/auth/migrations/env.py`, `services/auth/migrations/script.py.mako`, `services/auth/migrations/versions/0001_create_users_table.py`
 - **Depends on:** T14, T15
 
-- [ ] Configure Alembic to resolve the database URL from `Settings` and target `Base.metadata`.
-- [ ] Implement online and offline migration modes.
-- [ ] Create revision `0001_create_users_table` with identity primary key, unique email constraint, lower-case email check, role check, and timezone-aware `created_at`.
-- [ ] Implement `downgrade` by dropping the table.
-- [ ] Do not insert seed or admin data in the migration.
+- [x] Configure Alembic to resolve the database URL from `Settings` and target `Base.metadata`.
+- [x] Implement online and offline migration modes.
+- [x] Create revision `0001_create_users_table` with identity primary key, unique email constraint, lower-case email check, role check, and timezone-aware `created_at`.
+- [x] Implement `downgrade` by dropping the table.
+- [x] Do not insert seed or admin data in the migration.
 
 **Done when:** running from `services/auth` with required `AUTH_*` environment variables set, `alembic heads` reports a single head `0001`, and `alembic upgrade head --sql` exits with code `0` and outputs `CREATE TABLE users` with the expected constraints (no database connection required).
 
