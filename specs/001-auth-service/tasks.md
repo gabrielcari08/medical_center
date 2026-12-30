@@ -354,11 +354,11 @@
 - **Files to create/modify:** `services/auth/app/entrypoints/api/v1/routes/__init__.py`, `services/auth/app/entrypoints/api/v1/routes/auth_router.py`, `services/auth/app/main.py`, `tests/auth/unit/api/test_auth_api.py`
 - **Depends on:** T05, T09, T10, T21, T22
 
-- [ ] Add `POST /api/v1/auth/register` returning `201` with `id`, `email`, `role`, `createdAt` and no token.
-- [ ] Add `POST /api/v1/auth/login` returning `200` with `accessToken`, `tokenType`, `expiresIn=3600`.
-- [ ] Mount the auth router in `main.py`.
-- [ ] Add API tests with dependency overrides for: successful registration shape, duplicate 409, role/extra field 422 (no account created), login 200 shape, invalid credentials 401 with identical message for unknown email and wrong password, and no sensitive data in responses.
-- [ ] Verify no token is returned from registration.
+- [x] Add `POST /api/v1/auth/register` returning `201` with `id`, `email`, `role`, `createdAt` and no token.
+- [x] Add `POST /api/v1/auth/login` returning `200` with `accessToken`, `tokenType`, `expiresIn=3600`.
+- [x] Mount the auth router in `main.py`.
+- [x] Add API tests with dependency overrides for: successful registration shape, duplicate 409, role/extra field 422 (no account created), login 200 shape, invalid credentials 401 with identical message for unknown email and wrong password, and no sensitive data in responses.
+- [x] Verify no token is returned from registration.
 
 **Done when:** `pytest tests/auth/unit/api/test_auth_api.py -q -k "register or login"` passes.
 
@@ -369,10 +369,10 @@
 - **Files to create/modify:** `services/auth/app/entrypoints/api/v1/routes/auth_router.py`, `tests/auth/unit/api/test_auth_api.py`
 - **Depends on:** T11, T21, T23
 
-- [ ] Add `GET /api/v1/auth/me` protected by any valid Bearer token returning `id`, `email`, `role`, `createdAt`.
-- [ ] Add `POST /api/v1/auth/logout` protected by any valid Bearer token returning `204`.
-- [ ] Ensure `/me` and `/logout` return 401 for missing/invalid/expired tokens.
-- [ ] Add API tests: profile shape without password fields, 401 cases, logout 204 with valid token, 401 without valid token, and token still valid for a following `/me` request after logout.
+- [x] Add `GET /api/v1/auth/me` protected by any valid Bearer token returning `id`, `email`, `role`, `createdAt`.
+- [x] Add `POST /api/v1/auth/logout` protected by any valid Bearer token returning `204`.
+- [x] Ensure `/me` and `/logout` return 401 for missing/invalid/expired tokens.
+- [x] Add API tests: profile shape without password fields, 401 cases, logout 204 with valid token, 401 without valid token, and token still valid for a following `/me` request after logout.
 
 **Done when:** `pytest tests/auth/unit/api/test_auth_api.py -q -k "profile or logout or me"` passes.
 
