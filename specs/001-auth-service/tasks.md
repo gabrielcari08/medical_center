@@ -312,7 +312,7 @@
 - [x] Implement `count_users_with_role_for_update(role)` as a `SELECT` over rows of that role with `FOR UPDATE`, returning the row count.
 - [x] Ensure it participates in the caller's current transaction and does not commit.
 - [x] Add integration tests for counts of zero, one, and multiple admins and for non-admin role counts.
-- [ ] Concurrency behavior of the lock is verified by T28.
+- [x] Concurrency behavior of the lock is verified by T28.
 
 **Done when:** `pytest -m integration tests/auth/integration/test_postgres_user_repository.py -q -k "count"` passes when Docker is available.
 
@@ -413,11 +413,11 @@
 - **Files to create/modify:** `tests/auth/integration/test_auth_flow_api.py`
 - **Depends on:** T07, T08, T17, T18, T19, T20, T23, T24, T25
 
-- [ ] Wire the real app to the test PostgreSQL database (real repository/session, real Argon2 and JWT services).
-- [ ] Cover register → login → profile → admin list → assign role → re-login gets new role while pre-change token still reports old role.
-- [ ] Cover logout 204 and token still usable afterward.
-- [ ] Cover admin self-role rejection, last-admin rejection, same-role idempotency, and response bodies with no credential fields.
-- [ ] Do not reuse the bootstrap seed in ways that bypass assertions.
+- [x] Wire the real app to the test PostgreSQL database (real repository/session, real Argon2 and JWT services).
+- [x] Cover register → login → profile → admin list → assign role → re-login gets new role while pre-change token still reports old role.
+- [x] Cover logout 204 and token still usable afterward.
+- [x] Cover admin self-role rejection, last-admin rejection, same-role idempotency, and response bodies with no credential fields.
+- [x] Do not reuse the bootstrap seed in ways that bypass assertions.
 
 **Done when:** `pytest -m integration tests/auth/integration/test_auth_flow_api.py -q` passes when Docker is available.
 
@@ -428,10 +428,10 @@
 - **Files to create/modify:** `tests/auth/integration/test_role_change_concurrency.py`
 - **Depends on:** T20, T25, T17
 
-- [ ] Seed two admin accounts.
-- [ ] Start two concurrent role-change requests/transactions where each admin attempts to demote the other.
-- [ ] Assert that at most one succeeds, the other receives `LAST_ADMIN_PROTECTED`, and at least one admin remains in the database.
-- [ ] Ensure the test cleans up transactions/sessions and is deterministic (no unbounded sleeps).
+- [x] Seed two admin accounts.
+- [x] Start two concurrent role-change requests/transactions where each admin attempts to demote the other.
+- [x] Assert that at most one succeeds, the other receives `LAST_ADMIN_PROTECTED`, and at least one admin remains in the database.
+- [x] Ensure the test cleans up transactions/sessions and is deterministic (no unbounded sleeps).
 
 **Done when:** `pytest -m integration tests/auth/integration/test_role_change_concurrency.py -q` passes when Docker is available.
 
@@ -442,10 +442,10 @@
 - **Files to create/modify:** `tests/auth/integration/test_bootstrap_admin_cli.py`
 - **Depends on:** T17, T19, T26
 
-- [ ] Run the bootstrap CLI against the isolated test database and verify an admin account is created with a valid Argon2id hash.
-- [ ] Re-run the CLI with the same admin email and verify exit `0` with no duplicate account.
-- [ ] Attempt bootstrap with an email belonging to a non-admin account and verify exit `3` and unchanged role.
-- [ ] Assert no password or hash appears in captured output.
+- [x] Run the bootstrap CLI against the isolated test database and verify an admin account is created with a valid Argon2id hash.
+- [x] Re-run the CLI with the same admin email and verify exit `0` with no duplicate account.
+- [x] Attempt bootstrap with an email belonging to a non-admin account and verify exit `3` and unchanged role.
+- [x] Assert no password or hash appears in captured output.
 
 **Done when:** `pytest -m integration tests/auth/integration/test_bootstrap_admin_cli.py -q` passes when Docker is available.
 
