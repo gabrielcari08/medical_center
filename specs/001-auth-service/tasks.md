@@ -383,10 +383,10 @@
 - **Files to create/modify:** `services/auth/app/entrypoints/api/v1/routes/user_router.py`, `services/auth/app/main.py`, `tests/auth/unit/api/test_user_admin_api.py`
 - **Depends on:** T11, T12, T21, T22
 
-- [ ] Add `GET /api/v1/auth/users` protected by admin role returning the full summary list ordered by id.
-- [ ] Add `PUT /api/v1/auth/users/{user_id}/role` protected by admin role with `AssignRoleInput` body, returning `200` with user summary including idempotent same-role calls.
-- [ ] Mount the user router in `main.py`.
-- [ ] Add API tests with dependency overrides for 200 list shape/no credentials, 403 for non-admin roles, 401 for missing/invalid tokens, successful role update, idempotent same-role 200, 404 missing target, 409 self-change, 409 last admin, and 422 invalid role/extra fields.
+- [x] Add `GET /api/v1/auth/users` protected by admin role returning the full summary list ordered by id.
+- [x] Add `PUT /api/v1/auth/users/{user_id}/role` protected by admin role with `AssignRoleInput` body, returning `200` with user summary including idempotent same-role calls.
+- [x] Mount the user router in `main.py`.
+- [x] Add API tests with dependency overrides for 200 list shape/no credentials, 403 for non-admin roles, 401 for missing/invalid tokens, successful role update, idempotent same-role 200, 404 missing target, 409 self-change, 409 last admin, and 422 invalid role/extra fields.
 
 **Done when:** `pytest tests/auth/unit/api/test_user_admin_api.py -q` passes.
 
