@@ -397,12 +397,12 @@
 - **Files to create/modify:** `services/auth/app/entrypoints/cli/__init__.py`, `services/auth/app/entrypoints/cli/bootstrap_admin.py`, `tests/auth/unit/entrypoints/__init__.py`, `tests/auth/unit/entrypoints/test_bootstrap_admin_cli.py`
 - **Depends on:** T06, T13, T15, T19
 
-- [ ] Build settings and validate `AUTH_BOOTSTRAP_ADMIN_EMAIL`/`AUTH_BOOTSTRAP_ADMIN_PASSWORD` using the shared registration validation rules before opening a DB session.
-- [ ] Run `BootstrapAdminUseCase` and exit `0` on creation or existing-admin no-op.
-- [ ] Map validation/config errors to exit `2`; non-admin email conflict to exit `3`; unexpected/DB errors to exit `1`.
-- [ ] Never print or include passwords, hashes, or secrets in output/errors.
-- [ ] Add unit tests for each exit code, idempotent existing admin, and no secret leakage.
-- [ ] Document the invocation `python -m app.entrypoints.cli.bootstrap_admin` from `services/auth`.
+- [x] Build settings and validate `AUTH_BOOTSTRAP_ADMIN_EMAIL`/`AUTH_BOOTSTRAP_ADMIN_PASSWORD` using the shared registration validation rules before opening a DB session.
+- [x] Run `BootstrapAdminUseCase` and exit `0` on creation or existing-admin no-op.
+- [x] Map validation/config errors to exit `2`; non-admin email conflict to exit `3`; unexpected/DB errors to exit `1`.
+- [x] Never print or include passwords, hashes, or secrets in output/errors.
+- [x] Add unit tests for each exit code, idempotent existing admin, and no secret leakage.
+- [x] Document the invocation `python -m app.entrypoints.cli.bootstrap_admin` from `services/auth`.
 
 **Done when:** `pytest tests/auth/unit/entrypoints/test_bootstrap_admin_cli.py -q` passes.
 
