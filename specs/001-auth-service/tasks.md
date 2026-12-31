@@ -456,11 +456,11 @@
 - **Files to create/modify:** `docs/configuracion.md`, `tests/infrastructure/test_documentation_contract.py`
 - **Depends on:** T02, T06
 
-- [ ] Document `AUTH_JWT_SECRET` (required, secret, at least 32 characters, no `change_me` placeholder), its purpose, and that token TTL/algorithms/database name are fixed.
-- [ ] Document `AUTH_BOOTSTRAP_ADMIN_EMAIL` and `AUTH_BOOTSTRAP_ADMIN_PASSWORD` as bootstrap-only variables, their validation, and the CLI procedure.
-- [ ] Document the auth service database variables reuse (`AUTH_DB_USER`, `AUTH_DB_PASSWORD`) and optional `AUTH_DB_HOST`/`AUTH_DB_PORT` defaults.
-- [ ] Write the documentation in Spanish and preserve existing phase-000 statements/contracts that remain valid.
-- [ ] Extend documentation contract tests for the new auth variables if needed.
+- [x] Document `AUTH_JWT_SECRET` (required, secret, at least 32 characters, no `change_me` placeholder), its purpose, and that token TTL/algorithms/database name are fixed.
+- [x] Document `AUTH_BOOTSTRAP_ADMIN_EMAIL` and `AUTH_BOOTSTRAP_ADMIN_PASSWORD` as bootstrap-only variables, their validation, and the CLI procedure.
+- [x] Document the auth service database variables reuse (`AUTH_DB_USER`, `AUTH_DB_PASSWORD`) and optional `AUTH_DB_HOST`/`AUTH_DB_PORT` defaults.
+- [x] Write the documentation in Spanish and preserve existing phase-000 statements/contracts that remain valid.
+- [x] Extend documentation contract tests for the new auth variables if needed.
 
 **Done when:** `pytest tests/infrastructure/test_documentation_contract.py tests/infrastructure/test_environment_contract.py -q` passes.
 

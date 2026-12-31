@@ -24,6 +24,15 @@ REQUIRED_VARIABLES = (
     "DOCTORS_DB_USER",
     "DOCTORS_DB_PASSWORD",
 )
+AUTH_SERVICE_VARIABLES = (
+    "AUTH_DB_USER",
+    "AUTH_DB_PASSWORD",
+    "AUTH_DB_HOST",
+    "AUTH_DB_PORT",
+    "AUTH_JWT_SECRET",
+    "AUTH_BOOTSTRAP_ADMIN_EMAIL",
+    "AUTH_BOOTSTRAP_ADMIN_PASSWORD",
+)
 
 
 def read_document(relative_path: str) -> str:
@@ -124,6 +133,64 @@ def test_configuration_documents_validation_rules() -> None:
     assert "los cuatro usuarios deben ser diferentes" in normalized
     assert "^[a-z_][a-z0-9_]*$" in normalized
     assert "63 caracteres" in normalized
+
+
+@pytest.mark.parametrize("variable_name", AUTH_SERVICE_VARIABLES)
+def test_configuration_documents_auth_service_variables(variable_name: str) -> None:
+    configuration = read_document("docs/configuracion.md")
+
+    assert variable_name in configuration
+
+
+def test_configuration_documents_auth_database_reuse_and_optional_defaults() -> None:
+    configuration = read_document("docs/configuracion.md")
+    normalized = normalize(configuration)
+
+    assert "## configuración del servicio de autenticación" in normalized
+    assert "reutiliza auth_db_user y auth_db_password" in normalized
+    assert "postgres_user" in normalized
+    assert "auth_db_host" in normalized
+    assert "auth_db_port" in normalized
+    assert "postgres" in normalized
+    assert "5432" in normalized
+    assert "1 y 65535" in normalized
+    assert "el nombre de la base auth_db es fijo" in normalized
+    assert "no se configura mediante variables de entorno" in normalized
+
+
+def test_configuration_documents_auth_jwt_secret_and_fixed_constants() -> None:
+    configuration = read_document("docs/configuracion.md")
+    normalized = normalize(configuration)
+
+    assert "### firma de tokens jwt" in normalized
+    assert "AUTH_JWT_SECRET" in configuration
+    assert "al menos 32 caracteres" in normalized
+    assert "rechaza valores que empiecen por change_me" in normalized
+    assert "hs256" in normalized
+    assert "60 minutos" in normalized
+    assert "expiresin=3600" in normalized
+    assert "auth_db" in normalized
+    assert "no se configuran mediante variables de entorno" in normalized
+
+
+def test_configuration_documents_bootstrap_admin_variables_and_cli_procedure() -> None:
+    configuration = read_document("docs/configuracion.md")
+    normalized = normalize(configuration)
+
+    assert "### bootstrap del administrador inicial" in normalized
+    assert "AUTH_BOOTSTRAP_ADMIN_EMAIL" in configuration
+    assert "AUTH_BOOTSTRAP_ADMIN_PASSWORD" in configuration
+    assert "solo para la cli" in normalized
+    assert "al menos 8 caracteres" in normalized
+    assert "al menos una letra y un número" in normalized
+    assert "códigos de salida" in normalized
+    assert "0 cuando" in normalized
+    assert "2 ante" in normalized
+    assert "3 cuando" in normalized
+    assert "1 ante" in normalized
+    assert "cd services/auth" in configuration
+    assert "python -m app.entrypoints.cli.bootstrap_admin" in configuration
+    assert "no imprime contraseñas, hashes ni secretos" in normalized
 
 
 def test_configuration_documents_first_initialization_and_manual_rotation() -> None:

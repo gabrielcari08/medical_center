@@ -48,6 +48,49 @@ El arranque rechaza la configuración antes de crear o iniciar cualquier recurso
 - Los mensajes de error identifican la variable y el motivo, pero nunca muestran el valor de una contraseña.
 - El script no genera contraseñas ni sustituye valores faltantes por valores por defecto.
 
+## Configuración del servicio de autenticación
+
+El servicio de autenticación se ejecuta con las variables de entorno del proceso, pobladas desde el archivo `.env` de la raíz por el entorno de ejecución. Además de las variables de PostgreSQL de la tabla anterior, utiliza las siguientes variables.
+
+### Base de datos del servicio de autenticación
+
+El servicio reutiliza `AUTH_DB_USER` y `AUTH_DB_PASSWORD` de la tabla de variables de entorno requeridas: son las credenciales del rol propietario de la base fija `auth_db` y nunca debe usarse `POSTGRES_USER` para la aplicación. `AUTH_DB_USER` debe ser un valor no vacío; `AUTH_DB_PASSWORD` es secreta, no vacía y no puede conservar un placeholder que empiece por `change_me`.
+
+| Variable | Obligatoria | Secreta | Valor por defecto o regla | Propósito |
+|---|---:|---:|---|---|
+| `AUTH_DB_USER` | Sí | No | Usuario de servicio no vacío; reutilizado de la tabla anterior | Rol propietario de `auth_db` para el servicio de autenticación. |
+| `AUTH_DB_PASSWORD` | Sí | Sí | Contraseña no vacía sin placeholder `change_me`; reutilizada de la tabla anterior | Contraseña de `AUTH_DB_USER`; nunca se registra ni se muestra. |
+| `AUTH_DB_HOST` | No | No | `postgres` | Host de PostgreSQL; si se define debe ser no vacío. |
+| `AUTH_DB_PORT` | No | No | `5432` | Puerto de PostgreSQL; entero entre 1 y 65535. |
+
+La URL de conexión derivada es `postgresql+psycopg://{usuario}:{contraseña}@{host}:{puerto}/auth_db`, con las credenciales codificadas para URL. El nombre de la base `auth_db` es fijo y no se configura mediante variables de entorno.
+
+### Firma de tokens JWT
+
+| Variable | Obligatoria | Secreta | Valor por defecto o regla | Propósito |
+|---|---:|---:|---|---|
+| `AUTH_JWT_SECRET` | Sí | Sí | Al menos 32 caracteres; rechaza valores que empiecen por `change_me` | Clave compartida con la que `JwtTokenService` firma y verifica los tokens JWT de acceso. |
+
+`AUTH_JWT_SECRET` debe permanecer fuera del repositorio y nunca debe imprimirse en logs, respuestas o errores. El algoritmo de firma `HS256`, la duración de los tokens de acceso de `60 minutos` (`expiresIn=3600`), el rol inicial `patient` y el nombre de base `auth_db` son valores fijos del proyecto y no se configuran mediante variables de entorno.
+
+### Bootstrap del administrador inicial
+
+Las variables de bootstrap se usan únicamente cuando se ejecuta explícitamente la CLI de aprovisionamiento; el servicio HTTP no las necesita para arrancar. Ambas son obligatorias para esa CLI:
+
+| Variable | Obligatoria | Secreta | Validación | Propósito |
+|---|---:|---:|---|---|
+| `AUTH_BOOTSTRAP_ADMIN_EMAIL` | Solo para la CLI | No | Email válido; se normaliza eliminando espacios y pasando a minúsculas, igual que en el registro público | Email de la cuenta administradora inicial. |
+| `AUTH_BOOTSTRAP_ADMIN_PASSWORD` | Solo para la CLI | Sí | Al menos 8 caracteres, con al menos una letra y un número; rechaza placeholders que empiecen por `change_me`; mismas reglas que el registro público | Contraseña inicial de la cuenta administradora; nunca se muestra ni se registra. |
+
+Procedimiento desde la raíz del repositorio (con el entorno de PostgreSQL y las variables de bootstrap ya definidas en `.env` o en el entorno del proceso):
+
+```text
+cd services/auth
+python -m app.entrypoints.cli.bootstrap_admin
+```
+
+La CLI valida la configuración antes de abrir una sesión de base de datos. Si el email no existe, crea una cuenta con rol `admin` y contraseña almacenada como hash Argon2id. Si ya existe una cuenta con ese email y rol `admin`, termina con éxito sin duplicarla ni modificar su contraseña (operación idempotente). Códigos de salida: `0` cuando crea la cuenta o cuando el administrador ya existe; `2` ante errores de configuración o validación; `3` cuando el email pertenece a una cuenta no administradora; `1` ante errores inesperados o de base de datos. La CLI no imprime contraseñas, hashes ni secretos.
+
 ## Provisión en la primera inicialización
 
 El script `infra/postgres/init/create-service-databases.sh` se ejecuta dentro del contenedor PostgreSQL únicamente cuando el volumen de datos está vacío. En esa primera inicialización:
