@@ -288,11 +288,11 @@
 - **Files to create/modify:** `services/users/app/infrastructure/services/httpx_account_directory.py`, `tests/users/unit/infrastructure/test_httpx_account_directory.py`
 - **Depends on:** T07, T03
 
-- [ ] Implement `HttpxAccountDirectory.lookup` calling `POST {baseUrl}/api/v1/auth/internal/accounts/lookup` with JSON `accountIds`, `X-Internal-Service-Token`, and configured timeout.
-- [ ] Validate complete response shape; map found ids to `AccountDescriptor(has_patient_role=role=="patient")`; omitted ids remain absent.
-- [ ] Map timeouts, transport failures, non-2xx (including auth 401), invalid JSON, and malformed/incomplete payloads to `AccountDirectoryUnavailableException`.
-- [ ] Never log tokens/response bodies or expose credentials; support injected `httpx.Client` and close owned clients.
-- [ ] Add MockTransport tests for method/path/header/body, found/missing/empty cases, every error mode, and no partial result on invalid payload.
+- [x] Implement `HttpxAccountDirectory.lookup` calling `POST {baseUrl}/api/v1/auth/internal/accounts/lookup` with JSON `accountIds`, `X-Internal-Service-Token`, and configured timeout.
+- [x] Validate complete response shape; map found ids to `AccountDescriptor(has_patient_role=role=="patient")`; omitted ids remain absent.
+- [x] Map timeouts, transport failures, non-2xx (including auth 401), invalid JSON, and malformed/incomplete payloads to `AccountDirectoryUnavailableException`.
+- [x] Never log tokens/response bodies or expose credentials; support injected `httpx.Client` and close owned clients.
+- [x] Add MockTransport tests for method/path/header/body, found/missing/empty cases, every error mode, and no partial result on invalid payload.
 
 **Done when:** `pytest tests/users/unit/infrastructure/test_httpx_account_directory.py -q` passes.
 
