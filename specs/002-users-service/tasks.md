@@ -129,11 +129,11 @@
 - **Files to create/modify:** `services/users/app/application/__init__.py`, `services/users/app/application/dtos/__init__.py`, `services/users/app/application/dtos/patient_dtos.py`, `tests/users/unit/application/test_patient_dtos.py`
 - **Depends on:** T05
 
-- [ ] Create `RegisterPatientInput` with required fields, optional positive `linkedAccountId`, camelCase aliases, `extra="forbid"`, trim/lower normalization, max 255, DNI/phone/email/date validation, and non-future UTC DOB.
-- [ ] Create `UpdatePatientInput` with optional personal fields only, supplied null/empty rejection, `model_fields_set` non-empty requirement, and DNI/unknown fields rejected by `extra="forbid"`.
-- [ ] Create `ChangePatientDniInput`, `LinkAccountInput`, `SearchPatientsQuery`, `ListPatientsQuery`, and `PatientOutput` per the plan.
-- [ ] Ensure output exposes `linkedAccountRef` but never internal `linkedAccountId`, and uses camelCase aliases plus UTC/ISO serialization.
-- [ ] Add tests for all valid boundaries, normalization, missing/null/empty cases, DNI-in-PATCH rejection, extra fields, wildcard-safe criteria, output aliases, and absence of internal fields.
+- [x] Create `RegisterPatientInput` with required fields, optional positive `linkedAccountId`, camelCase aliases, `extra="forbid"`, trim/lower normalization, max 255, DNI/phone/email/date validation, and non-future UTC DOB.
+- [x] Create `UpdatePatientInput` with optional personal fields only, supplied null/empty rejection, `model_fields_set` non-empty requirement, and DNI/unknown fields rejected by `extra="forbid"`.
+- [x] Create `ChangePatientDniInput`, `LinkAccountInput`, `SearchPatientsQuery`, `ListPatientsQuery`, and `PatientOutput` per the plan.
+- [x] Ensure output exposes `linkedAccountRef` but never internal `linkedAccountId`, and uses camelCase aliases plus UTC/ISO serialization.
+- [x] Add tests for all valid boundaries, normalization, missing/null/empty cases, DNI-in-PATCH rejection, extra fields, wildcard-safe criteria, output aliases, and absence of internal fields.
 
 **Done when:** `pytest tests/users/unit/application/test_patient_dtos.py -q` passes.
 
