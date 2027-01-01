@@ -144,11 +144,11 @@
 - **Files to create/modify:** `services/users/app/application/dtos/appointment_dtos.py`, `tests/users/unit/application/test_patient_dtos.py`
 - **Depends on:** T07, T08
 
-- [ ] Add `AppointmentSummaryOutput` with all required camelCase summary fields and aware timestamp validation/UTC serialization.
-- [ ] Reuse the domain `AppointmentOrder` for order-query validation; do not define a duplicate enum.
-- [ ] Add `PatientEligibilityOutput` with `patientId` and `isActive`.
-- [ ] Reject non-empty/required violations and naive appointment timestamps; accept all arbitrary non-empty status texts.
-- [ ] Add tests for valid serialization, order values, naive/empty-field rejection, and extra-field behavior.
+- [x] Add `AppointmentSummaryOutput` with all required camelCase summary fields and aware timestamp validation/UTC serialization.
+- [x] Reuse the domain `AppointmentOrder` for order-query validation; do not define a duplicate enum.
+- [x] Add `PatientEligibilityOutput` with `patientId` and `isActive`.
+- [x] Reject non-empty/required violations and naive appointment timestamps; accept all arbitrary non-empty status texts.
+- [x] Add tests for valid serialization, order values, naive/empty-field rejection, and extra-field behavior.
 
 **Done when:** `pytest tests/users/unit/application/test_patient_dtos.py -q` passes.
 
@@ -159,11 +159,11 @@
 - **Files to create/modify:** `services/users/app/infrastructure/__init__.py`, `services/users/app/infrastructure/services/__init__.py`, `services/users/app/infrastructure/services/jwt_token_service.py`, `tests/users/unit/infrastructure/test_jwt_token_service.py`
 - **Depends on:** T07
 
-- [ ] Implement `JwtTokenService(TokenVerifier)` using PyJWT HS256 only and the shared secret constructor argument.
-- [ ] Require `sub`, `role`, `iat`, `exp`, parse positive integer `sub`, map role strings to local `Role`, and return `TokenPayload` with UTC expiry.
-- [ ] Map expired signatures to `TokenExpiredException`; map malformed, tampered, wrong-secret, missing-claim, invalid-sub, or invalid-role tokens to `InvalidTokenException`.
-- [ ] Never issue tokens, accept other algorithms, log tokens, or include the secret in errors.
-- [ ] Add tests using tokens produced with PyJWT for valid claims, expiry, tampering, wrong secret, missing claims, invalid sub/role, and algorithm restriction.
+- [x] Implement `JwtTokenService(TokenVerifier)` using PyJWT HS256 only and the shared secret constructor argument.
+- [x] Require `sub`, `role`, `iat`, `exp`, parse positive integer `sub`, map role strings to local `Role`, and return `TokenPayload` with UTC expiry.
+- [x] Map expired signatures to `TokenExpiredException`; map malformed, tampered, wrong-secret, missing-claim, invalid-sub, or invalid-role tokens to `InvalidTokenException`.
+- [x] Never issue tokens, accept other algorithms, log tokens, or include the secret in errors.
+- [x] Add tests using tokens produced with PyJWT for valid claims, expiry, tampering, wrong secret, missing claims, invalid sub/role, and algorithm restriction.
 
 **Done when:** `pytest tests/users/unit/infrastructure/test_jwt_token_service.py -q` passes.
 
@@ -174,9 +174,9 @@
 - **Files to create/modify:** `services/users/app/infrastructure/services/secrets_reference_generator.py`, `services/users/app/infrastructure/services/system_clock.py`, `tests/users/unit/infrastructure/test_secrets_reference_generator.py`, `tests/users/unit/infrastructure/test_system_clock.py`
 - **Depends on:** T07
 
-- [ ] Implement `SecretsReferenceGenerator` using `secrets.token_urlsafe(24)`, returning URL-safe non-empty refs up to 64 chars and never deriving from personal data.
-- [ ] Implement `SystemClock.now()` returning timezone-aware UTC datetime.
-- [ ] Add tests for reference length/alphabet/uniqueness over many calls, no dependency on DNI/account inputs, and UTC-aware clock output.
+- [x] Implement `SecretsReferenceGenerator` using `secrets.token_urlsafe(24)`, returning URL-safe non-empty refs up to 64 chars and never deriving from personal data.
+- [x] Implement `SystemClock.now()` returning timezone-aware UTC datetime.
+- [x] Add tests for reference length/alphabet/uniqueness over many calls, no dependency on DNI/account inputs, and UTC-aware clock output.
 
 **Done when:** `pytest tests/users/unit/infrastructure/test_secrets_reference_generator.py tests/users/unit/infrastructure/test_system_clock.py -q` passes.
 

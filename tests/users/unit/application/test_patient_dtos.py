@@ -7,6 +7,11 @@ from datetime import UTC, date, datetime, timedelta, timezone
 import pytest
 from pydantic import ValidationError
 
+from services.users.app.application.dtos.appointment_dtos import (
+    AppointmentListQuery,
+    AppointmentSummaryOutput,
+    PatientEligibilityOutput,
+)
 from services.users.app.application.dtos.patient_dtos import (
     ChangePatientDniInput,
     LinkAccountInput,
@@ -17,6 +22,10 @@ from services.users.app.application.dtos.patient_dtos import (
     UpdatePatientInput,
 )
 from services.users.app.domain.entities.patient import Patient, PatientStatus
+from services.users.app.domain.services.appointments_directory import (
+    AppointmentOrder,
+    AppointmentSummary,
+)
 
 VALID_PAYLOAD = {
     "firstName": "Ana",
@@ -521,3 +530,174 @@ def test_patient_output_can_be_built_from_patient_entity() -> None:
     assert dumped["linkedAccountRef"] == "opaque-ref"
     assert "linkedAccountId" not in dumped
     assert dumped["status"] is PatientStatus.INACTIVE
+
+
+def make_appointment_output(**overrides: object) -> AppointmentSummaryOutput:
+    payload: dict[str, object] = {
+        "appointmentId": 11,
+        "scheduledAt": "2026-02-03T10:00:00Z",
+        "status": "scheduled",
+        "doctorId": 4,
+        "doctorFullName": "Dra. Laura Perez",
+        "specialtyName": "Cardiologia",
+        "patientId": 8,
+    }
+    payload.update(overrides)
+    return AppointmentSummaryOutput(**payload)
+
+
+def test_appointment_summary_output_declares_all_required_fields() -> None:
+    assert set(AppointmentSummaryOutput.model_fields) == {
+        "appointment_id",
+        "scheduled_at",
+        "status",
+        "doctor_id",
+        "doctor_full_name",
+        "specialty_name",
+        "patient_id",
+    }
+    for field_name in AppointmentSummaryOutput.model_fields:
+        assert AppointmentSummaryOutput.model_fields[field_name].is_required()
+
+
+def test_appointment_summary_output_serializes_camel_case_and_utc() -> None:
+    output = make_appointment_output(
+        scheduledAt=datetime(2026, 2, 3, 12, 0, 0, tzinfo=timezone(timedelta(hours=2))),
+    )
+    dumped = output.model_dump(by_alias=True)
+    json_output = output.model_dump_json(by_alias=True)
+
+    assert set(dumped) == {
+        "appointmentId",
+        "scheduledAt",
+        "status",
+        "doctorId",
+        "doctorFullName",
+        "specialtyName",
+        "patientId",
+    }
+    assert dumped["scheduledAt"] == datetime(2026, 2, 3, 10, 0, 0, tzinfo=UTC)
+    assert '"scheduledAt":"2026-02-03T10:00:00Z"' in json_output
+
+
+def test_appointment_summary_output_accepts_snake_case_and_arbitrary_status() -> None:
+    output = AppointmentSummaryOutput(
+        appointment_id=11,
+        scheduled_at=datetime(2026, 2, 3, 10, 0, 0, tzinfo=UTC),
+        status="CANCELADA_POR_PACIENTE (legacy)",
+        doctor_id=4,
+        doctor_full_name="Dra. Laura Perez",
+        specialty_name="Cardiologia",
+        patient_id=8,
+    )
+
+    assert output.status == "CANCELADA_POR_PACIENTE (legacy)"
+
+
+def test_appointment_summary_output_can_be_built_from_domain_summary() -> None:
+    summary = AppointmentSummary(
+        appointment_id=11,
+        scheduled_at=datetime(2026, 2, 3, 10, 0, 0, tzinfo=UTC),
+        status="completed",
+        doctor_id=4,
+        doctor_full_name="Dra. Laura Perez",
+        specialty_name="Cardiologia",
+        patient_id=8,
+    )
+
+    output = AppointmentSummaryOutput.model_validate(summary)
+
+    assert output.appointment_id == 11
+    assert output.status == "completed"
+
+
+def test_appointment_summary_output_rejects_naive_scheduled_at() -> None:
+    with pytest.raises(ValidationError):
+        make_appointment_output(scheduledAt=datetime(2026, 2, 3, 10, 0, 0))
+
+
+@pytest.mark.parametrize(
+    "field",
+    ["status", "doctorFullName", "specialtyName"],
+)
+def test_appointment_summary_output_rejects_blank_text_fields(field: str) -> None:
+    for blank in ("", "   "):
+        with pytest.raises(ValidationError):
+            make_appointment_output(**{field: blank})
+
+
+@pytest.mark.parametrize(
+    "missing",
+    [
+        "appointmentId",
+        "scheduledAt",
+        "status",
+        "doctorId",
+        "doctorFullName",
+        "specialtyName",
+        "patientId",
+    ],
+)
+def test_appointment_summary_output_rejects_missing_required_fields(missing: str) -> None:
+    payload: dict[str, object] = {
+        "appointmentId": 11,
+        "scheduledAt": "2026-02-03T10:00:00Z",
+        "status": "scheduled",
+        "doctorId": 4,
+        "doctorFullName": "Dra. Laura Perez",
+        "specialtyName": "Cardiologia",
+        "patientId": 8,
+    }
+    payload.pop(missing)
+
+    with pytest.raises(ValidationError):
+        AppointmentSummaryOutput(**payload)
+
+
+def test_appointment_summary_output_ignores_extra_fields() -> None:
+    output = make_appointment_output(patientEmail="ana@example.com")
+
+    assert "patientEmail" not in output.model_dump(by_alias=True)
+
+
+def test_appointment_list_query_uses_domain_order_enum() -> None:
+    assert AppointmentListQuery.model_fields["order"].annotation is AppointmentOrder
+    assert AppointmentListQuery.model_fields["order"].default is AppointmentOrder.DESC
+
+
+def test_appointment_list_query_accepts_only_domain_order_values() -> None:
+    assert AppointmentListQuery().order is AppointmentOrder.DESC
+    assert AppointmentListQuery(order="desc").order is AppointmentOrder.DESC
+    assert AppointmentListQuery(order="asc").order is AppointmentOrder.ASC
+    assert AppointmentListQuery(order=AppointmentOrder.ASC).order is AppointmentOrder.ASC
+
+    for invalid in ("ASC", "DESC", "ascending", "", " asc ", 1):
+        with pytest.raises(ValidationError):
+            AppointmentListQuery(order=invalid)
+
+
+def test_appointment_list_query_rejects_extra_fields() -> None:
+    with pytest.raises(ValidationError):
+        AppointmentListQuery(order="asc", patientId=8)
+
+
+def test_patient_eligibility_output_serializes_aliases() -> None:
+    output = PatientEligibilityOutput(patientId=8, isActive=True)
+
+    assert output.model_dump(by_alias=True) == {"patientId": 8, "isActive": True}
+    assert PatientEligibilityOutput(patient_id=8, is_active=False).model_dump(
+        by_alias=True
+    ) == {"patientId": 8, "isActive": False}
+
+
+def test_patient_eligibility_output_requires_both_fields() -> None:
+    with pytest.raises(ValidationError):
+        PatientEligibilityOutput(patientId=8)
+    with pytest.raises(ValidationError):
+        PatientEligibilityOutput(isActive=False)
+
+
+def test_patient_eligibility_output_ignores_extra_fields() -> None:
+    output = PatientEligibilityOutput(patientId=8, isActive=False, email="ana@example.com")
+
+    assert "email" not in output.model_dump(by_alias=True)
