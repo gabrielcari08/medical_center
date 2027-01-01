@@ -66,11 +66,11 @@
 - **Files to create/modify:** `services/users/app/domain/__init__.py`, `services/users/app/domain/exceptions/__init__.py`, `services/users/app/domain/exceptions/patient_exceptions.py`, `services/users/app/domain/exceptions/access_exceptions.py`, `services/users/app/domain/exceptions/integration_exceptions.py`, `tests/users/unit/domain/test_domain_contracts.py`
 - **Depends on:** T01
 
-- [ ] Define patient exceptions: `InvalidPatientDataException`, `PatientAlreadyInactiveException`, `PatientAlreadyActiveException`, `PatientInactiveException`, `DuplicateDniException`, `PatientNotFoundException`, `AccountAlreadyLinkedException`, `LinkedAccountConflictException`, `AccountNotEligibleException`, `PatientNotLinkedException`, `PatientAccessRevokedException`.
-- [ ] Define access exceptions: `InvalidTokenException`, `TokenExpiredException`, `ForbiddenException`, `InvalidInternalServiceTokenException`.
-- [ ] Define integration exceptions: `AccountDirectoryUnavailableException`, `AppointmentsDirectoryUnavailableException`.
-- [ ] Keep exceptions as pure domain types with no FastAPI/SQLAlchemy/Pydantic imports.
-- [ ] Add tests asserting distinct exception types/subclasses and that domain exception modules import only the standard library.
+- [x] Define patient exceptions: `InvalidPatientDataException`, `PatientAlreadyInactiveException`, `PatientAlreadyActiveException`, `PatientInactiveException`, `DuplicateDniException`, `PatientNotFoundException`, `AccountAlreadyLinkedException`, `LinkedAccountConflictException`, `AccountNotEligibleException`, `PatientNotLinkedException`, `PatientAccessRevokedException`.
+- [x] Define access exceptions: `InvalidTokenException`, `TokenExpiredException`, `ForbiddenException`, `InvalidInternalServiceTokenException`.
+- [x] Define integration exceptions: `AccountDirectoryUnavailableException`, `AppointmentsDirectoryUnavailableException`.
+- [x] Keep exceptions as pure domain types with no FastAPI/SQLAlchemy/Pydantic imports.
+- [x] Add tests asserting distinct exception types/subclasses and that domain exception modules import only the standard library.
 
 **Done when:** `pytest tests/users/unit/domain/test_domain_contracts.py -q` passes.
 
