@@ -332,11 +332,11 @@
 - **Files to create/modify:** `services/users/app/application/use_cases/__init__.py`, `services/users/app/application/use_cases/patient/__init__.py`, `services/users/app/application/use_cases/patient/register_patient_use_case.py`, `tests/users/unit/application/test_register_patient_use_case.py`
 - **Depends on:** T06, T07, T08, T21
 
-- [ ] Pre-check duplicate DNI and existing linked account without writes; with a link verify target through one account-directory lookup before creating.
-- [ ] Translate missing/non-patient target to `AccountNotEligibleException`, outage to `AccountDirectoryUnavailableException`, and preserve local duplicate errors.
-- [ ] Construct `Patient.create_new` with optional link fields and fresh reference, persist via repository, return `PatientOutput`.
-- [ ] Ensure no account creation/modification, no external call when unlinked, and no save on any rejection.
-- [ ] Add tests for W-01..W-05 style success, W-02/W-03 linked/unlinked, W-27 boundary, B-21..B-24, duplicate pre-check and race, invalid entity propagation, response no internal account id.
+- [x] Pre-check duplicate DNI and existing linked account without writes; with a link verify target through one account-directory lookup before creating.
+- [x] Translate missing/non-patient target to `AccountNotEligibleException`, outage to `AccountDirectoryUnavailableException`, and preserve local duplicate errors.
+- [x] Construct `Patient.create_new` with optional link fields and fresh reference, persist via repository, return `PatientOutput`.
+- [x] Ensure no account creation/modification, no external call when unlinked, and no save on any rejection.
+- [x] Add tests for W-01..W-05 style success, W-02/W-03 linked/unlinked, W-27 boundary, B-21..B-24, duplicate pre-check and race, invalid entity propagation, response no internal account id.
 
 **Done when:** `pytest tests/users/unit/application/test_register_patient_use_case.py -q` passes.
 
@@ -347,10 +347,10 @@
 - **Files to create/modify:** `services/users/app/application/use_cases/patient/get_patient_use_case.py`, `services/users/app/application/use_cases/patient/get_own_patient_use_case.py`, `tests/users/unit/application/test_consult_and_search_use_cases.py`
 - **Depends on:** T08, T21
 
-- [ ] Implement `GetPatientUseCase` returning any active/inactive patient by id or raising `PatientNotFoundException`.
-- [ ] Implement `GetOwnPatientUseCase` resolving by linked account id, denying missing link, then live-verifying current account `has_patient_role` through account directory.
-- [ ] Map invalid/missing live role to `PatientAccessRevokedException`, outage to dependency exception, and never return patient data on denial or mutate links.
-- [ ] Add unit tests for staff active/inactive, missing, self linked active/inactive, no link, role lost, directory outage, and absence of link-clearing repository calls.
+- [x] Implement `GetPatientUseCase` returning any active/inactive patient by id or raising `PatientNotFoundException`.
+- [x] Implement `GetOwnPatientUseCase` resolving by linked account id, denying missing link, then live-verifying current account `has_patient_role` through account directory.
+- [x] Map invalid/missing live role to `PatientAccessRevokedException`, outage to dependency exception, and never return patient data on denial or mutate links.
+- [x] Add unit tests for staff active/inactive, missing, self linked active/inactive, no link, role lost, directory outage, and absence of link-clearing repository calls.
 
 **Done when:** `pytest tests/users/unit/application/test_consult_and_search_use_cases.py -q` passes.
 
@@ -361,10 +361,10 @@
 - **Files to create/modify:** `services/users/app/application/use_cases/patient/search_patients_use_case.py`, `services/users/app/application/use_cases/patient/list_patients_use_case.py`, `tests/users/unit/application/test_consult_and_search_use_cases.py`
 - **Depends on:** T08, T21, T23
 
-- [ ] Implement search passing normalized absent/string criteria to repository and mapping active results to `PatientOutput`; empty result returns `[]`.
-- [ ] Implement list passing `include_inactive` flag and mapping ordered results.
-- [ ] Do not sort/loop-filter in the use case; repository owns query semantics/order.
-- [ ] Add tests for absent criteria, exact/partial criteria handoff, no matches, include-inactive flag forwarded, and complete mapping.
+- [x] Implement search passing normalized absent/string criteria to repository and mapping active results to `PatientOutput`; empty result returns `[]`.
+- [x] Implement list passing `include_inactive` flag and mapping ordered results.
+- [x] Do not sort/loop-filter in the use case; repository owns query semantics/order.
+- [x] Add tests for absent criteria, exact/partial criteria handoff, no matches, include-inactive flag forwarded, and complete mapping.
 
 **Done when:** `pytest tests/users/unit/application/test_consult_and_search_use_cases.py -q` passes.
 
@@ -375,10 +375,10 @@
 - **Files to create/modify:** `services/users/app/application/use_cases/patient/update_patient_use_case.py`, `tests/users/unit/application/test_update_and_dni_use_cases.py`
 - **Depends on:** T06, T08, T21
 
-- [ ] Load with row lock; missing raises `PatientNotFoundException`; inactive raises `PatientInactiveException` without writes.
-- [ ] Determine supplied fields from DTO `model_fields_set`, merge with current entity values, call `update_personal_info` with frozen clock, save, return output.
-- [ ] Never accept/alter DNI/status/link in this flow; no save on invalid/state error; only supplied fields change.
-- [ ] Add tests for one/multiple fields, omitted retained, timestamp refreshed, missing/inactive rejection, DNI not passed, save call count, and no change on failure.
+- [x] Load with row lock; missing raises `PatientNotFoundException`; inactive raises `PatientInactiveException` without writes.
+- [x] Determine supplied fields from DTO `model_fields_set`, merge with current entity values, call `update_personal_info` with frozen clock, save, return output.
+- [x] Never accept/alter DNI/status/link in this flow; no save on invalid/state error; only supplied fields change.
+- [x] Add tests for one/multiple fields, omitted retained, timestamp refreshed, missing/inactive rejection, DNI not passed, save call count, and no change on failure.
 
 **Done when:** `pytest tests/users/unit/application/test_update_and_dni_use_cases.py -q -k "update"` passes.
 
@@ -389,10 +389,10 @@
 - **Files to create/modify:** `services/users/app/application/use_cases/patient/change_patient_dni_use_case.py`, `tests/users/unit/application/test_update_and_dni_use_cases.py`
 - **Depends on:** T06, T21, T25
 
-- [ ] Load target with row lock; missing raises not found; same current DNI returns unchanged output/no timestamp/save.
-- [ ] Pre-check duplicate DNI across all statuses via repository, raising duplicate; entity `change_dni` validates format and updates only DNI/timestamp.
-- [ ] Persist via save and propagate repository duplicate race; allow active and inactive records.
-- [ ] Add tests for active/inactive success, same-value no-op, pre-check duplicate, repository race duplicate, missing, invalid format propagation, and preserved fields/status/deactivation.
+- [x] Load target with row lock; missing raises not found; same current DNI returns unchanged output/no timestamp/save.
+- [x] Pre-check duplicate DNI across all statuses via repository, raising duplicate; entity `change_dni` validates format and updates only DNI/timestamp.
+- [x] Persist via save and propagate repository duplicate race; allow active and inactive records.
+- [x] Add tests for active/inactive success, same-value no-op, pre-check duplicate, repository race duplicate, missing, invalid format propagation, and preserved fields/status/deactivation.
 
 **Done when:** `pytest tests/users/unit/application/test_update_and_dni_use_cases.py -q -k "dni"` passes.
 
@@ -403,10 +403,10 @@
 - **Files to create/modify:** `services/users/app/application/use_cases/patient/deactivate_patient_use_case.py`, `services/users/app/application/use_cases/patient/reactivate_patient_use_case.py`, `tests/users/unit/application/test_lifecycle_use_cases.py`
 - **Depends on:** T06, T08, T21
 
-- [ ] Deactivation locks row, rejects missing/inactive, calls entity `deactivate(now)`, saves and returns output while preserving personal/link data.
-- [ ] Reactivation locks row, rejects missing/active, defensively checks link owner and raises `LinkedAccountConflictException` without changes if another record owns same account id, then calls `reactivate(now)` and saves.
-- [ ] No auth calls or account modifications in either use case.
-- [ ] Add tests for happy paths/timestamps, missing, already-inactive/active, link preservation, defensive conflict leaving inactive, and save not called on failure.
+- [x] Deactivation locks row, rejects missing/inactive, calls entity `deactivate(now)`, saves and returns output while preserving personal/link data.
+- [x] Reactivation locks row, rejects missing/active, defensively checks link owner and raises `LinkedAccountConflictException` without changes if another record owns same account id, then calls `reactivate(now)` and saves.
+- [x] No auth calls or account modifications in either use case.
+- [x] Add tests for happy paths/timestamps, missing, already-inactive/active, link preservation, defensive conflict leaving inactive, and save not called on failure.
 
 **Done when:** `pytest tests/users/unit/application/test_lifecycle_use_cases.py -q` passes.
 
@@ -417,11 +417,11 @@
 - **Files to create/modify:** `services/users/app/application/use_cases/patient/link_account_use_case.py`, `services/users/app/application/use_cases/patient/unlink_account_use_case.py`, `tests/users/unit/application/test_account_link_use_cases.py`
 - **Depends on:** T06, T08, T21
 
-- [ ] Link flow: verify patient exists before external call, verify account with single lookup, reject missing/non-patient, then lock patient and re-check existence.
-- [ ] Treat linking same already-eligible account as idempotent no-op without new ref/timestamp/save; reject account owned by another patient; otherwise generate ref, call entity link and save.
-- [ ] Unlink flow: lock patient, missing not found, if linked clear link/refresh and save; if already unlinked return unchanged without save.
-- [ ] Ensure no save on auth or validation failure, works active/inactive, and never exposes internal account id in output.
-- [ ] Add unit tests for success/register-independent link, replace, same idempotency, invalid/missing target, outage, already linked, missing patient order, remove/idempotent remove, preserved personal data, ref regeneration.
+- [x] Link flow: verify patient exists before external call, verify account with single lookup, reject missing/non-patient, then lock patient and re-check existence.
+- [x] Treat linking same already-eligible account as idempotent no-op without new ref/timestamp/save; reject account owned by another patient; otherwise generate ref, call entity link and save.
+- [x] Unlink flow: lock patient, missing not found, if linked clear link/refresh and save; if already unlinked return unchanged without save.
+- [x] Ensure no save on auth or validation failure, works active/inactive, and never exposes internal account id in output.
+- [x] Add unit tests for success/register-independent link, replace, same idempotency, invalid/missing target, outage, already linked, missing patient order, remove/idempotent remove, preserved personal data, ref regeneration.
 
 **Done when:** `pytest tests/users/unit/application/test_account_link_use_cases.py -q` passes.
 
@@ -432,11 +432,11 @@
 - **Files to create/modify:** `services/users/app/application/use_cases/patient/get_patient_appointments_use_case.py`, `services/users/app/application/use_cases/patient/get_own_appointments_use_case.py`, `tests/users/unit/application/test_appointments_use_cases.py`
 - **Depends on:** T07, T09, T21
 
-- [ ] Staff flow: check local patient exists (active/inactive allowed) before source call; missing raises not found and no source call.
-- [ ] Patient flow: resolve link + live role verification without mutation before source call; deny no link/revoked role and propagate auth outage.
-- [ ] Call appointments directory once with requested order; successful empty returns `[]`; propagate dependency error.
-- [ ] Validate all items already from adapter then stable-sort by `scheduled_at` and `appointment_id` according to `asc`/`desc`, map to output.
-- [ ] Add tests for active/inactive staff, missing, own active/inactive, no link/role lost, auth outage, empty success, source outage propagation, ordering ascending/descending/tiebreak, all statuses/past/future retained.
+- [x] Staff flow: check local patient exists (active/inactive allowed) before source call; missing raises not found and no source call.
+- [x] Patient flow: resolve link + live role verification without mutation before source call; deny no link/revoked role and propagate auth outage.
+- [x] Call appointments directory once with requested order; successful empty returns `[]`; propagate dependency error.
+- [x] Validate all items already from adapter then stable-sort by `scheduled_at` and `appointment_id` according to `asc`/`desc`, map to output.
+- [x] Add tests for active/inactive staff, missing, own active/inactive, no link/role lost, auth outage, empty success, source outage propagation, ordering ascending/descending/tiebreak, all statuses/past/future retained.
 
 **Done when:** `pytest tests/users/unit/application/test_appointments_use_cases.py -q` passes.
 
