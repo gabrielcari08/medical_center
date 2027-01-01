@@ -318,10 +318,10 @@
 - **Files to create/modify:** `tests/users/conftest.py`, `tests/users/unit/application/test_fakes.py`
 - **Depends on:** T05, T06, T07
 
-- [ ] Implement in-memory fake `PatientRepository` with unique-constraint simulation, call recording, row-lock semantics, configurable not-found/duplicates, linked binding listing, conditional revocation.
-- [ ] Implement fake `AccountDirectory`, `AppointmentsDirectory`, `OpaqueReferenceGenerator`, `Clock`, and `TokenVerifier` with deterministic outputs and configurable outages/malformed responses.
-- [ ] Expose reusable pytest fixtures for fake repository, directory descriptors, appointment lists, generator sequence, frozen clock, and token payloads.
-- [ ] Add a test module verifying fakes satisfy abstract interfaces and record expected interactions/errors.
+- [x] Implement in-memory fake `PatientRepository` with unique-constraint simulation, call recording, row-lock semantics, configurable not-found/duplicates, linked binding listing, conditional revocation.
+- [x] Implement fake `AccountDirectory`, `AppointmentsDirectory`, `OpaqueReferenceGenerator`, `Clock`, and `TokenVerifier` with deterministic outputs and configurable outages/malformed responses.
+- [x] Expose reusable pytest fixtures for fake repository, directory descriptors, appointment lists, generator sequence, frozen clock, and token payloads.
+- [x] Add a test module verifying fakes satisfy abstract interfaces and record expected interactions/errors.
 
 **Done when:** `pytest tests/users/unit/application/test_fakes.py -q` passes.
 
