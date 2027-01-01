@@ -113,12 +113,12 @@
 - **Files to create/modify:** `services/users/app/domain/repositories/__init__.py`, `services/users/app/domain/repositories/patient_repository.py`, `services/users/app/domain/services/__init__.py`, `services/users/app/domain/services/account_directory.py`, `services/users/app/domain/services/appointments_directory.py`, `services/users/app/domain/services/clock.py`, `services/users/app/domain/services/reference_generator.py`, `services/users/app/domain/services/token_verifier.py`, `tests/users/unit/domain/test_domain_contracts.py`
 - **Depends on:** T04, T05
 
-- [ ] Define `AccountLinkBinding` and `PatientRepository` ABC with all plan methods: reads, locked read, search/list, linked-account listing, add/save, conditional link revocation.
-- [ ] Define `AccountDescriptor` and `AccountDirectory.lookup(account_ids)` ABC; missing accounts are omitted by contract, failures raise `AccountDirectoryUnavailableException`.
-- [ ] Define `AppointmentOrder(StrEnum)` (`asc`/`desc`) in the domain appointments module, `AppointmentSummary` frozen dataclass, and `AppointmentsDirectory.list_for_patient(patient_id, order)` ABC.
-- [ ] Define `TokenPayload` frozen dataclass (`account_id`, local `Role`, `expires_at`) and `TokenVerifier.verify` ABC.
-- [ ] Define `OpaqueReferenceGenerator.generate` and `Clock.now` ABCs.
-- [ ] Add tests proving abstractions cannot be instantiated, DTO/port dataclasses have expected fields, `AppointmentOrder` values are exact, and no domain service imports external frameworks.
+- [x] Define `AccountLinkBinding` and `PatientRepository` ABC with all plan methods: reads, locked read, search/list, linked-account listing, add/save, conditional link revocation.
+- [x] Define `AccountDescriptor` and `AccountDirectory.lookup(account_ids)` ABC; missing accounts are omitted by contract, failures raise `AccountDirectoryUnavailableException`.
+- [x] Define `AppointmentOrder(StrEnum)` (`asc`/`desc`) in the domain appointments module, `AppointmentSummary` frozen dataclass, and `AppointmentsDirectory.list_for_patient(patient_id, order)` ABC.
+- [x] Define `TokenPayload` frozen dataclass (`account_id`, local `Role`, `expires_at`) and `TokenVerifier.verify` ABC.
+- [x] Define `OpaqueReferenceGenerator.generate` and `Clock.now` ABCs.
+- [x] Add tests proving abstractions cannot be instantiated, DTO/port dataclasses have expected fields, `AppointmentOrder` values are exact, and no domain service imports external frameworks.
 
 **Done when:** `pytest tests/users/unit/domain/test_domain_contracts.py -q` passes.
 
