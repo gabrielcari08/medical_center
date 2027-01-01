@@ -215,11 +215,11 @@
 - **Files to create/modify:** `services/users/alembic.ini`, `services/users/migrations/env.py`, `services/users/migrations/script.py.mako`, `services/users/migrations/versions/0001_create_patients_table.py`
 - **Depends on:** T12, T13
 
-- [ ] Configure Alembic script location, repository-root sys.path insertion, `Settings` URL resolution for `users_db`, and `Base.metadata` target.
-- [ ] Support online and offline migration modes and never print credentials.
-- [ ] Create revision `0001_create_patients_table` with identity PK, all columns, named checks, named unique constraints, and ordering index; implement downgrade by dropping them.
-- [ ] Do not seed data, create auth/account tables, add appointment columns, or touch `auth_db`.
-- [ ] Confirm no auth migration is added by this feature.
+- [x] Configure Alembic script location, repository-root sys.path insertion, `Settings` URL resolution for `users_db`, and `Base.metadata` target.
+- [x] Support online and offline migration modes and never print credentials.
+- [x] Create revision `0001_create_patients_table` with identity PK, all columns, named checks, named unique constraints, and ordering index; implement downgrade by dropping them.
+- [x] Do not seed data, create auth/account tables, add appointment columns, or touch `auth_db`.
+- [x] Confirm no auth migration is added by this feature.
 
 **Done when:** with required users/auth/shared environment values loaded, `alembic -c services/users/alembic.ini heads` reports a single `0001` head and `alembic -c services/users/alembic.ini upgrade head --sql` exits `0` and emits `CREATE TABLE patients` with the expected constraints.
 
