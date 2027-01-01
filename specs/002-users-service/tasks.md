@@ -19,12 +19,12 @@
 - **Files to create/modify:** `pyproject.toml`, `services/__init__.py`, `services/users/__init__.py`, `services/users/app/__init__.py`
 - **Depends on:** None
 
-- [ ] Move `httpx` from `[project.optional-dependencies].dev` to runtime `[project].dependencies` because production adapters use it.
-- [ ] Keep existing runtime dependencies and the existing `tests/infrastructure`/`tests/auth` test paths and `services/auth` pythonpath entry.
-- [ ] Do not add `services/users` to `pythonpath`.
-- [ ] Create package markers `services/__init__.py`, `services/users/__init__.py`, and `services/users/app/__init__.py`.
-- [ ] Keep the Ruff configuration and the existing `integration` marker.
-- [ ] Sync the active environment if dependency metadata changed.
+- [x] Move `httpx` from `[project.optional-dependencies].dev` to runtime `[project].dependencies` because production adapters use it.
+- [x] Keep existing runtime dependencies and the existing `tests/infrastructure`/`tests/auth` test paths and `services/auth` pythonpath entry.
+- [x] Do not add `services/users` to `pythonpath`.
+- [x] Create package markers `services/__init__.py`, `services/users/__init__.py`, and `services/users/app/__init__.py`.
+- [x] Keep the Ruff configuration and the existing `integration` marker.
+- [x] Sync the active environment if dependency metadata changed.
 
 **Done when:** `python -c "import tomllib; tomllib.load(open('pyproject.toml', 'rb'))"`, `python -c "import services.users.app, httpx"`, and `pytest --markers` all exit with code `0`, and the latter lists `integration`.
 
@@ -35,11 +35,11 @@
 - **Files to create/modify:** `.env.example`, `tests/infrastructure/test_environment_contract.py`
 - **Depends on:** None
 
-- [ ] Add `INTERNAL_SERVICE_TOKEN=change_me_internal_service_token_minimum_32_characters` to `.env.example`.
-- [ ] Add `INTERNAL_SERVICE_TOKEN` to the required and secret variable sets in the environment contract test.
-- [ ] Keep every existing variable and placeholder unchanged, including `USERS_DB_*` and `AUTH_JWT_SECRET`.
-- [ ] Add a contract assertion that the placeholder is at least 32 characters, matching the shared-token validation rule.
-- [ ] Do not add real secrets or optional variables with defaults to `.env.example`.
+- [x] Add `INTERNAL_SERVICE_TOKEN=change_me_internal_service_token_minimum_32_characters` to `.env.example`.
+- [x] Add `INTERNAL_SERVICE_TOKEN` to the required and secret variable sets in the environment contract test.
+- [x] Keep every existing variable and placeholder unchanged, including `USERS_DB_*` and `AUTH_JWT_SECRET`.
+- [x] Add a contract assertion that the placeholder is at least 32 characters, matching the shared-token validation rule.
+- [x] Do not add real secrets or optional variables with defaults to `.env.example`.
 
 **Done when:** `pytest tests/infrastructure/test_environment_contract.py -q` passes.
 

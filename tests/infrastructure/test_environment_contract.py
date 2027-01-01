@@ -20,6 +20,7 @@ REQUIRED_VARIABLES = {
     "AUTH_JWT_SECRET",
     "AUTH_BOOTSTRAP_ADMIN_EMAIL",
     "AUTH_BOOTSTRAP_ADMIN_PASSWORD",
+    "INTERNAL_SERVICE_TOKEN",
     "USERS_DB_USER",
     "USERS_DB_PASSWORD",
     "DOCTORS_DB_USER",
@@ -31,6 +32,7 @@ SECRET_VARIABLES = [
     "AUTH_DB_PASSWORD",
     "AUTH_JWT_SECRET",
     "AUTH_BOOTSTRAP_ADMIN_PASSWORD",
+    "INTERNAL_SERVICE_TOKEN",
     "USERS_DB_PASSWORD",
     "DOCTORS_DB_PASSWORD",
 ]
@@ -94,6 +96,10 @@ def test_secret_values_are_placeholders(variable: str) -> None:
 
 def test_jwt_secret_placeholder_is_at_least_32_characters() -> None:
     assert len(read_env_example()["AUTH_JWT_SECRET"]) >= 32
+
+
+def test_internal_service_token_placeholder_is_at_least_32_characters() -> None:
+    assert len(read_env_example()["INTERNAL_SERVICE_TOKEN"]) >= 32
 
 
 def test_non_secret_defaults_match_contract() -> None:
