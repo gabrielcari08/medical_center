@@ -303,11 +303,11 @@
 - **Files to create/modify:** `services/users/app/infrastructure/services/httpx_appointments_directory.py`, `tests/users/unit/infrastructure/test_httpx_appointments_directory.py`
 - **Depends on:** T07, T03
 
-- [ ] Implement `HttpxAppointmentsDirectory.list_for_patient` calling the planned internal appointments URL with `order`, service token, and configured timeout; raise dependency exception without network when base URL is unset.
-- [ ] Validate every appointment item's required fields, types, aware timestamp, non-empty identifiers/texts, and `patientId` equality before returning any item.
-- [ ] Return `[]` only for a valid successful empty `appointments` payload; map timeouts/transport/non-2xx/invalid JSON/malformed/partial/mismatched items to `AppointmentsDirectoryUnavailableException`.
-- [ ] Support injected `httpx.Client`, close owned clients, no retries, no logging of tokens/PII.
-- [ ] Add MockTransport tests for unset URL, request contract, valid empty/list, every malformed field, wrong patient id, non-2xx, timeout, transport error, and no partial response.
+- [x] Implement `HttpxAppointmentsDirectory.list_for_patient` calling the planned internal appointments URL with `order`, service token, and configured timeout; raise dependency exception without network when base URL is unset.
+- [x] Validate every appointment item's required fields, types, aware timestamp, non-empty identifiers/texts, and `patientId` equality before returning any item.
+- [x] Return `[]` only for a valid successful empty `appointments` payload; map timeouts/transport/non-2xx/invalid JSON/malformed/partial/mismatched items to `AppointmentsDirectoryUnavailableException`.
+- [x] Support injected `httpx.Client`, close owned clients, no retries, no logging of tokens/PII.
+- [x] Add MockTransport tests for unset URL, request contract, valid empty/list, every malformed field, wrong patient id, non-2xx, timeout, transport error, and no partial response.
 
 **Done when:** `pytest tests/users/unit/infrastructure/test_httpx_appointments_directory.py -q` passes.
 
