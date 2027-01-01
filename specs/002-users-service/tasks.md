@@ -245,10 +245,10 @@
 - **Files to create/modify:** `services/users/app/infrastructure/repositories/__init__.py`, `services/users/app/infrastructure/repositories/postgres_patient_repository.py`, `tests/users/integration/test_postgres_patient_repository.py`
 - **Depends on:** T07, T12, T15
 
-- [ ] Implement `get_by_id`, `get_by_dni`, `get_by_linked_account_id`, `list_all`, and `search` mapping ORM rows to `Patient` entities (including inactive rows where required).
-- [ ] Implement active-only search with exact DNI, lower-case literal partial first/last name using escaped `LIKE`, AND criteria, empty criteria active-all behavior, and lower-name/id ordering.
-- [ ] Implement list all with active-only default, `include_inactive` option, same ordering, and no pagination.
-- [ ] Add integration tests for ID/DNI/linked lookup, missing returns `None`, leading-zero DNI, duplicates allowed phone/email, search criteria/AND/wildcard literals, inactive exclusion/default list inclusion, ordering/tiebreak, and complete no-limit result sets.
+- [x] Implement `get_by_id`, `get_by_dni`, `get_by_linked_account_id`, `list_all`, and `search` mapping ORM rows to `Patient` entities (including inactive rows where required).
+- [x] Implement active-only search with exact DNI, lower-case literal partial first/last name using escaped `LIKE`, AND criteria, empty criteria active-all behavior, and lower-name/id ordering.
+- [x] Implement list all with active-only default, `include_inactive` option, same ordering, and no pagination.
+- [x] Add integration tests for ID/DNI/linked lookup, missing returns `None`, leading-zero DNI, duplicates allowed phone/email, search criteria/AND/wildcard literals, inactive exclusion/default list inclusion, ordering/tiebreak, and complete no-limit result sets.
 
 **Done when:** `pytest -m integration tests/users/integration/test_postgres_patient_repository.py -q -k "read or lookup or search or list"` passes when Docker is available.
 
@@ -259,10 +259,10 @@
 - **Files to create/modify:** `services/users/app/infrastructure/repositories/postgres_patient_repository.py`, `tests/users/integration/test_postgres_patient_repository.py`
 - **Depends on:** T16
 
-- [ ] Implement `add`: persist unsaved entity, flush/refresh generated identity/timestamps, return persisted entity, never commit.
-- [ ] Implement `save`: persist mutable entity changes, return refreshed entity, map missing target to `PatientNotFoundException`, never commit.
-- [ ] Map named unique constraint violations to `DuplicateDniException` or `AccountAlreadyLinkedException`; let unknown integrity errors surface for transaction rollback.
-- [ ] Add integration tests for ID/timestamp population, active/inactive and linked persistence, duplicate DNI across statuses, duplicate linked account, missing-target save, and unchanged rows after failed transactions.
+- [x] Implement `add`: persist unsaved entity, flush/refresh generated identity/timestamps, return persisted entity, never commit.
+- [x] Implement `save`: persist mutable entity changes, return refreshed entity, map missing target to `PatientNotFoundException`, never commit.
+- [x] Map named unique constraint violations to `DuplicateDniException` or `AccountAlreadyLinkedException`; let unknown integrity errors surface for transaction rollback.
+- [x] Add integration tests for ID/timestamp population, active/inactive and linked persistence, duplicate DNI across statuses, duplicate linked account, missing-target save, and unchanged rows after failed transactions.
 
 **Done when:** `pytest -m integration tests/users/integration/test_postgres_patient_repository.py -q -k "add or save or constraint or duplicate"` passes when Docker is available.
 
@@ -273,11 +273,11 @@
 - **Files to create/modify:** `services/users/app/infrastructure/repositories/postgres_patient_repository.py`, `tests/users/integration/test_postgres_patient_repository.py`
 - **Depends on:** T17
 
-- [ ] Implement `get_by_id_for_update` with `SELECT ... FOR UPDATE` inside current transaction and return `None` when missing.
-- [ ] Implement `list_linked_accounts` returning ordered `AccountLinkBinding` pairs for all non-null internal account IDs.
-- [ ] Implement `revoke_link_if_matches(patient_id, account_id, now)` as a single conditional update clearing both link columns and refreshing `updated_at` only when id and account id match; return rowcount bool.
-- [ ] Ensure no method commits and no physical delete method exists.
-- [ ] Add integration tests for lock acquisition/visibility in a second transaction, empty/ordered linked bindings, successful conditional clear, mismatched account no-op, timestamp update, and stale snapshot not clearing a replacement link.
+- [x] Implement `get_by_id_for_update` with `SELECT ... FOR UPDATE` inside current transaction and return `None` when missing.
+- [x] Implement `list_linked_accounts` returning ordered `AccountLinkBinding` pairs for all non-null internal account IDs.
+- [x] Implement `revoke_link_if_matches(patient_id, account_id, now)` as a single conditional update clearing both link columns and refreshing `updated_at` only when id and account id match; return rowcount bool.
+- [x] Ensure no method commits and no physical delete method exists.
+- [x] Add integration tests for lock acquisition/visibility in a second transaction, empty/ordered linked bindings, successful conditional clear, mismatched account no-op, timestamp update, and stale snapshot not clearing a replacement link.
 
 **Done when:** `pytest -m integration tests/users/integration/test_postgres_patient_repository.py -q -k "lock or linked or revoke"` passes when Docker is available.
 
