@@ -230,11 +230,11 @@
 - **Files to create/modify:** `tests/users/integration/conftest.py`, `tests/users/integration/test_migrations.py`
 - **Depends on:** T13, T14
 
-- [ ] Start a disposable PostgreSQL container/project reachable on loopback-only ephemeral port with dedicated name and generated test credentials; never use normal `medical-center` project or `postgres_data`.
-- [ ] Provide session-scoped fixtures for test DB URL, engine/session factory, migration execution, and cleanup; skip cleanly only when Docker is unavailable.
-- [ ] Create test database/schema owned by test user as needed; do not modify repository `.env` or tracked files.
-- [ ] Assert upgrade creates all columns, identity, checks, unique constraints, nullable link fields, and index; assert downgrade removes the table cleanly.
-- [ ] Never output credentials in fixture logs or assertion messages.
+- [x] Start a disposable PostgreSQL container/project reachable on loopback-only ephemeral port with dedicated name and generated test credentials; never use normal `medical-center` project or `postgres_data`.
+- [x] Provide session-scoped fixtures for test DB URL, engine/session factory, migration execution, and cleanup; skip cleanly only when Docker is unavailable.
+- [x] Create test database/schema owned by test user as needed; do not modify repository `.env` or tracked files.
+- [x] Assert upgrade creates all columns, identity, checks, unique constraints, nullable link fields, and index; assert downgrade removes the table cleanly.
+- [x] Never output credentials in fixture logs or assertion messages.
 
 **Done when:** `pytest -m integration tests/users/integration/test_migrations.py -q` passes when Docker is available and does not affect the normal Compose project.
 
