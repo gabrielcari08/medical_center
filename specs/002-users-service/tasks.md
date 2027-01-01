@@ -187,11 +187,11 @@
 - **Files to create/modify:** `services/users/app/infrastructure/db/__init__.py`, `services/users/app/infrastructure/db/base.py`, `services/users/app/infrastructure/db/models/__init__.py`, `services/users/app/infrastructure/db/models/patient_model.py`, `tests/users/unit/infrastructure/test_patient_model.py`
 - **Depends on:** T01, T05
 
-- [ ] Create synchronous SQLAlchemy 2.0 `Base` and `PatientModel` mapping table `patients` with all columns/types/defaults from plan section 3.1.
-- [ ] Add constraints/indexes named exactly: unique DNI/account-id/account-ref, DNI/phone/email/non-empty/link-pair/link-positive/status-deactivation/timestamp-order checks, and lower-name ordering index.
-- [ ] Keep `linked_account_id`, `linked_account_ref`, and `deactivated_at` nullable; timestamps timezone-aware with server defaults for create/update.
-- [ ] Do not add a soft-delete flag separate from status, auditing table, appointment fields, or cross-database FK.
-- [ ] Add unit metadata tests for table/columns/nullability/types/defaults, constraint names and expressions, index existence, and absence of forbidden tables/columns.
+- [x] Create synchronous SQLAlchemy 2.0 `Base` and `PatientModel` mapping table `patients` with all columns/types/defaults from plan section 3.1.
+- [x] Add constraints/indexes named exactly: unique DNI/account-id/account-ref, DNI/phone/email/non-empty/link-pair/link-positive/status-deactivation/timestamp-order checks, and lower-name ordering index.
+- [x] Keep `linked_account_id`, `linked_account_ref`, and `deactivated_at` nullable; timestamps timezone-aware with server defaults for create/update.
+- [x] Do not add a soft-delete flag separate from status, auditing table, appointment fields, or cross-database FK.
+- [x] Add unit metadata tests for table/columns/nullability/types/defaults, constraint names and expressions, index existence, and absence of forbidden tables/columns.
 
 **Done when:** `pytest tests/users/unit/infrastructure/test_patient_model.py -q` passes.
 
@@ -202,9 +202,9 @@
 - **Files to create/modify:** `services/users/app/infrastructure/db/session.py`, `tests/users/unit/infrastructure/test_session.py`
 - **Depends on:** T03, T12
 
-- [ ] Implement `create_engine_and_session_factory(settings)` with synchronous SQLAlchemy/psycopg, `pool_pre_ping=True`, and `Session` factory.
-- [ ] Build URLs from settings for fixed `users_db`, URL-encoding credentials, and never logging the password or URL.
-- [ ] Add tests constructing engine without connecting, verifying dialect/database name/session factory behavior and no credential leakage in `repr`/errors.
+- [x] Implement `create_engine_and_session_factory(settings)` with synchronous SQLAlchemy/psycopg, `pool_pre_ping=True`, and `Session` factory.
+- [x] Build URLs from settings for fixed `users_db`, URL-encoding credentials, and never logging the password or URL.
+- [x] Add tests constructing engine without connecting, verifying dialect/database name/session factory behavior and no credential leakage in `repr`/errors.
 
 **Done when:** `pytest tests/users/unit/infrastructure/test_session.py -q` passes.
 
