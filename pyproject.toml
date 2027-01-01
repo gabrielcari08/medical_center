@@ -55,6 +55,7 @@ pythonpath = [
 testpaths = [
     "tests/infrastructure",
     "tests/auth",
+    "tests/users",
 ]
 addopts = "-ra"
 markers = [

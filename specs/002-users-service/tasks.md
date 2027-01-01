@@ -50,12 +50,12 @@
 - **Files to create/modify:** `pyproject.toml`, `services/users/app/config.py`, `tests/users/unit/infrastructure/test_settings.py`
 - **Depends on:** T01, T02
 
-- [ ] Implement `Settings` with `USERS_DB_USER`, `USERS_DB_PASSWORD` (`SecretStr`), `USERS_DB_HOST="postgres"` (`5432`), and derived `database_url` targeting fixed `users_db`.
-- [ ] Add explicit alias fields for shared `AUTH_JWT_SECRET` and `INTERNAL_SERVICE_TOKEN`, both required `SecretStr` with no `change_me` placeholder, JWT min 32 chars, and no secret in `repr`.
-- [ ] Add optional `USERS_AUTH_BASE_URL="http://auth:8001"`, optional `USERS_APPOINTMENTS_BASE_URL=None`, auth/appointments timeout defaults/floats, reconciliation enabled/interval/batch settings with plan ranges.
-- [ ] Validate non-empty DB user/host, ports 1-65535, HTTP(S) URLs, timeouts `>0` and `<=30`, interval 5-3600, batch 1-500; strip/normalize trailing URL slash as planned.
-- [ ] Add `tests/users` to pytest `testpaths` now that the first users test exists, while retaining existing test paths.
-- [ ] Add tests for valid load, every validation failure, defaults, derived URL without logging credentials, and redacted `repr`.
+- [x] Implement `Settings` with `USERS_DB_USER`, `USERS_DB_PASSWORD` (`SecretStr`), `USERS_DB_HOST="postgres"` (`5432`), and derived `database_url` targeting fixed `users_db`.
+- [x] Add explicit alias fields for shared `AUTH_JWT_SECRET` and `INTERNAL_SERVICE_TOKEN`, both required `SecretStr` with no `change_me` placeholder, JWT min 32 chars, and no secret in `repr`.
+- [x] Add optional `USERS_AUTH_BASE_URL="http://auth:8001"`, optional `USERS_APPOINTMENTS_BASE_URL=None`, auth/appointments timeout defaults/floats, reconciliation enabled/interval/batch settings with plan ranges.
+- [x] Validate non-empty DB user/host, ports 1-65535, HTTP(S) URLs, timeouts `>0` and `<=30`, interval 5-3600, batch 1-500; strip/normalize trailing URL slash as planned.
+- [x] Add `tests/users` to pytest `testpaths` now that the first users test exists, while retaining existing test paths.
+- [x] Add tests for valid load, every validation failure, defaults, derived URL without logging credentials, and redacted `repr`.
 
 **Done when:** `pytest tests/users/unit/infrastructure/test_settings.py -q` passes and `pytest --collect-only -q` includes existing auth/infrastructure tests without import errors.
 
