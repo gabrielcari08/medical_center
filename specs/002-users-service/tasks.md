@@ -81,12 +81,12 @@
 - **Files to create/modify:** `services/users/app/domain/entities/__init__.py`, `services/users/app/domain/entities/patient.py`, `tests/users/unit/domain/test_patient_entity.py`
 - **Depends on:** T04
 
-- [ ] Define `Role(StrEnum)` with `admin`, `receptionist`, `patient`, `doctor` and `PatientStatus(StrEnum)` with `active`, `inactive`.
-- [ ] Define the `@dataclass Patient` with all table fields plus optional identity/timestamps.
-- [ ] Enforce normalization and invariants in `__post_init__`: trimmed names/DNI/phone/address, lower-case trimmed email, non-empty/max-255 texts, 7-digit DNI, 10-digit phone, valid non-future UTC date, valid basic email, valid status, positive/consistent link id + ref, timestamp and deactivation consistency, and saved/unsaved state consistency.
-- [ ] Implement `create_new(...)` producing an unsaved active patient with optional link data and no timestamps.
-- [ ] Use only standard-library validation; no Pydantic/email-validator/FastAPI/SQLAlchemy imports.
-- [ ] Add tests for valid saved/unsaved active/inactive/linked/unlinked entities and every invariant violation, including 255 accepted and 256 rejected.
+- [x] Define `Role(StrEnum)` with `admin`, `receptionist`, `patient`, `doctor` and `PatientStatus(StrEnum)` with `active`, `inactive`.
+- [x] Define the `@dataclass Patient` with all table fields plus optional identity/timestamps.
+- [x] Enforce normalization and invariants in `__post_init__`: trimmed names/DNI/phone/address, lower-case trimmed email, non-empty/max-255 texts, 7-digit DNI, 10-digit phone, valid non-future UTC date, valid basic email, valid status, positive/consistent link id + ref, timestamp and deactivation consistency, and saved/unsaved state consistency.
+- [x] Implement `create_new(...)` producing an unsaved active patient with optional link data and no timestamps.
+- [x] Use only standard-library validation; no Pydantic/email-validator/FastAPI/SQLAlchemy imports.
+- [x] Add tests for valid saved/unsaved active/inactive/linked/unlinked entities and every invariant violation, including 255 accepted and 256 rejected.
 
 **Done when:** `pytest tests/users/unit/domain/test_patient_entity.py -q` passes and `rg -n "fastapi|pydantic|sqlalchemy|httpx|jwt" services/users/app/domain` returns no matches.
 
@@ -97,12 +97,12 @@
 - **Files to create/modify:** `services/users/app/domain/entities/patient.py`, `tests/users/unit/domain/test_patient_entity.py`
 - **Depends on:** T05
 
-- [ ] Implement `update_personal_info(...)`: reject inactive patients, revalidate all resulting values, change only supplied personal fields from the use case, and refresh `updated_at`.
-- [ ] Implement `change_dni(new_dni, now)`: validate 7 digits, allow active or inactive, change only DNI and `updated_at`.
-- [ ] Implement `deactivate(now)` and `reactivate(now)` with invalid-state exceptions, `deactivated_at` set/cleared, `updated_at` refreshed, and all other fields preserved.
-- [ ] Implement `link_account(account_id, reference, now)` replacing link fields and refreshing `updated_at`; implement `unlink_account(now)` clearing both fields only when linked.
-- [ ] Do not add account-role checks, uniqueness queries, or conditional revocation logic to the entity.
-- [ ] Add tests for each success and invalid-state path, exact timestamp changes, no-op unlink behavior, and preservation of personal data/link data across lifecycle transitions.
+- [x] Implement `update_personal_info(...)`: reject inactive patients, revalidate all resulting values, change only supplied personal fields from the use case, and refresh `updated_at`.
+- [x] Implement `change_dni(new_dni, now)`: validate 7 digits, allow active or inactive, change only DNI and `updated_at`.
+- [x] Implement `deactivate(now)` and `reactivate(now)` with invalid-state exceptions, `deactivated_at` set/cleared, `updated_at` refreshed, and all other fields preserved.
+- [x] Implement `link_account(account_id, reference, now)` replacing link fields and refreshing `updated_at`; implement `unlink_account(now)` clearing both fields only when linked.
+- [x] Do not add account-role checks, uniqueness queries, or conditional revocation logic to the entity.
+- [x] Add tests for each success and invalid-state path, exact timestamp changes, no-op unlink behavior, and preservation of personal data/link data across lifecycle transitions.
 
 **Done when:** `pytest tests/users/unit/domain/test_patient_entity.py -q` passes.
 
