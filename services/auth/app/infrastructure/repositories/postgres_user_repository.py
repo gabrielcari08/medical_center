@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from collections.abc import Sequence
+
 from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
@@ -41,6 +43,15 @@ class PostgresUserRepository(UserRepository):
         """Obtiene un usuario por identificador o devuelve None."""
         model = self._session.get(UserModel, user_id)
         return None if model is None else self._to_entity(model)
+
+    def get_by_ids(self, user_ids: Sequence[int]) -> list[User]:
+        """Obtiene los usuarios existentes en una única consulta IN parametrizada."""
+        if not user_ids:
+            return []
+
+        statement = select(UserModel).where(UserModel.id.in_(user_ids))
+        models = self._session.execute(statement).scalars().all()
+        return [self._to_entity(model) for model in models]
 
     def get_by_email(self, email: str) -> User | None:
         """Busca un usuario por email normalizado mediante coincidencia exacta."""

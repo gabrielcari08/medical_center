@@ -6,6 +6,9 @@ from app.application.use_cases.user.get_profile_use_case import GetProfileUseCas
 from app.application.use_cases.user.list_users_use_case import ListUsersUseCase
 from app.application.use_cases.user.login_user_use_case import LoginUserUseCase
 from app.application.use_cases.user.logout_use_case import LogoutUseCase
+from app.application.use_cases.user.lookup_accounts_use_case import (
+    LookupAccountsUseCase,
+)
 from app.application.use_cases.user.register_user_use_case import RegisterUserUseCase
 
 __all__ = [
@@ -15,5 +18,6 @@ __all__ = [
     "ListUsersUseCase",
     "LoginUserUseCase",
     "LogoutUseCase",
+    "LookupAccountsUseCase",
     "RegisterUserUseCase",
 ]

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from collections.abc import Sequence
 from dataclasses import replace
 from datetime import UTC, datetime, timedelta
 
@@ -29,6 +30,7 @@ class InMemoryUserRepository(UserRepository):
         self.duplicate_on_add = False
         self.role_count_overrides: dict[Role, int] = {}
         self.get_by_id_calls: list[int] = []
+        self.get_by_ids_calls: list[list[int]] = []
         self.get_by_email_calls: list[str] = []
         self.list_all_calls = 0
         self.add_calls: list[User] = []
@@ -56,6 +58,16 @@ class InMemoryUserRepository(UserRepository):
         self.call_order.append(f"get_by_id:{user_id}")
         user = self._users.get(user_id)
         return replace(user) if user is not None else None
+
+    def get_by_ids(self, user_ids: Sequence[int]) -> list[User]:
+        requested = list(user_ids)
+        self.get_by_ids_calls.append(requested)
+        self.call_order.append(f"get_by_ids:{requested}")
+        return [
+            replace(self._users[user_id])
+            for user_id in dict.fromkeys(requested)
+            if user_id in self._users
+        ]
 
     def get_by_email(self, email: str) -> User | None:
         self.get_by_email_calls.append(email)

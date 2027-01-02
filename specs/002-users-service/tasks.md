@@ -491,11 +491,11 @@
 - **Files to create/modify:** `services/auth/app/domain/repositories/user_repository.py`, `services/auth/app/infrastructure/repositories/postgres_user_repository.py`, `services/auth/app/application/dtos/internal_account_dtos.py`, `services/auth/app/application/dtos/__init__.py`, `services/auth/app/application/use_cases/user/lookup_accounts_use_case.py`, `services/auth/app/application/use_cases/user/__init__.py`, `tests/auth/conftest.py`, `tests/auth/unit/application/test_lookup_accounts_use_case.py`
 - **Depends on:** T32
 
-- [ ] Add `get_by_ids(user_ids)` to auth repository ABC and PostgreSQL implementation using one parameterized `IN` query mapping users, returning no extra fields.
-- [ ] Implement `AccountLookupInput` with 1-500 unique positive IDs, extra forbidden; `AccountLookupItem` (`id`, `role`); `AccountLookupOutput` accounts list.
-- [ ] Implement `LookupAccountsUseCase` calling repository once, sorting found results by id, omitting missing ids, returning only id/role.
-- [ ] Update existing auth test fakes to implement `get_by_ids`.
-- [ ] Add unit tests for valid lookup, missing mixed, all missing empty, batch bounds/uniqueness/unknown fields, output field restriction, and repository call recording.
+- [x] Add `get_by_ids(user_ids)` to auth repository ABC and PostgreSQL implementation using one parameterized `IN` query mapping users, returning no extra fields.
+- [x] Implement `AccountLookupInput` with 1-500 unique positive IDs, extra forbidden; `AccountLookupItem` (`id`, `role`); `AccountLookupOutput` accounts list.
+- [x] Implement `LookupAccountsUseCase` calling repository once, sorting found results by id, omitting missing ids, returning only id/role.
+- [x] Update existing auth test fakes to implement `get_by_ids`.
+- [x] Add unit tests for valid lookup, missing mixed, all missing empty, batch bounds/uniqueness/unknown fields, output field restriction, and repository call recording.
 
 **Done when:** `pytest tests/auth/unit -q` passes.
 

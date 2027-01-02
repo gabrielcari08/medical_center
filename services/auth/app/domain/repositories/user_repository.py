@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from abc import ABC, abstractmethod
+from collections.abc import Sequence
 
 from app.domain.entities.user import Role, User
 
@@ -13,6 +14,10 @@ class UserRepository(ABC):
     @abstractmethod
     def get_by_id(self, user_id: int) -> User | None:
         """Devuelve el usuario por identificador o None si no existe."""
+
+    @abstractmethod
+    def get_by_ids(self, user_ids: Sequence[int]) -> list[User]:
+        """Devuelve los usuarios existentes para los identificadores indicados."""
 
     @abstractmethod
     def get_by_email(self, email: str) -> User | None:

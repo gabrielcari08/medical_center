@@ -47,6 +47,7 @@ def test_domain_abstractions_cannot_be_instantiated(abstract_class: type[object]
 def test_repository_contract_defines_expected_abstract_methods() -> None:
     assert UserRepository.__abstractmethods__ == {
         "get_by_id",
+        "get_by_ids",
         "get_by_email",
         "list_all",
         "add",
