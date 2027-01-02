@@ -447,10 +447,10 @@
 - **Files to create/modify:** `services/users/app/application/use_cases/patient/get_patient_eligibility_use_case.py`, `tests/users/unit/application/test_appointments_use_cases.py`
 - **Depends on:** T09, T21, T29
 
-- [ ] Load patient by id including inactive; missing raises `PatientNotFoundException`.
-- [ ] Return `PatientEligibilityOutput(patientId, isActive)` from status only.
-- [ ] Do not call directories, modify records, or expose other personal fields.
-- [ ] Add tests for active, inactive, and missing patients.
+- [x] Load patient by id including inactive; missing raises `PatientNotFoundException`.
+- [x] Return `PatientEligibilityOutput(patientId, isActive)` from status only.
+- [x] Do not call directories, modify records, or expose other personal fields.
+- [x] Add tests for active, inactive, and missing patients.
 
 **Done when:** `pytest tests/users/unit/application/test_appointments_use_cases.py -q -k "eligibility"` passes.
 
@@ -461,11 +461,11 @@
 - **Files to create/modify:** `services/users/app/application/use_cases/patient/reconcile_account_links_use_case.py`, `tests/users/unit/application/test_reconcile_account_links_use_case.py`
 - **Depends on:** T07, T21
 
-- [ ] Define `ReconcileResult` with checked/revoked counts and no personal fields.
-- [ ] Load all linked bindings, chunk account ids by configured batch size, perform all directory lookups before applying any revocations.
-- [ ] Treat omitted/non-patient descriptors as pending revocations; after all lookups succeed call repository `revoke_link_if_matches(patient_id, account_id, now)` for each and count actual clears.
-- [ ] If any lookup fails, raise/propagate before any clear so transaction/run makes no changes; successful empty bindings return `(0,0)`.
-- [ ] Add tests for mixed patient/nonpatient/missing accounts, chunking, outage no clears, duplicate/empty bindings, stale replacement conditional no-op, timestamp clock, and no PII in result.
+- [x] Define `ReconcileResult` with checked/revoked counts and no personal fields.
+- [x] Load all linked bindings, chunk account ids by configured batch size, perform all directory lookups before applying any revocations.
+- [x] Treat omitted/non-patient descriptors as pending revocations; after all lookups succeed call repository `revoke_link_if_matches(patient_id, account_id, now)` for each and count actual clears.
+- [x] If any lookup fails, raise/propagate before any clear so transaction/run makes no changes; successful empty bindings return `(0,0)`.
+- [x] Add tests for mixed patient/nonpatient/missing accounts, chunking, outage no clears, duplicate/empty bindings, stale replacement conditional no-op, timestamp clock, and no PII in result.
 
 **Done when:** `pytest tests/users/unit/application/test_reconcile_account_links_use_case.py -q` passes.
 

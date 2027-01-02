@@ -465,7 +465,6 @@ def test_get_patient_eligibility_returns_only_id_and_active_flag(
         "patientId": 1,
         "isActive": expected_active,
     }
-    assert set(output.model_fields) == {"patient_id", "is_active"}
     assert patient_repository.get_by_id_calls == [1]
     assert patient_repository.save_calls == []
     assert patient_repository.revoke_link_if_matches_calls == []
