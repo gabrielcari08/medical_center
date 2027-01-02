@@ -564,10 +564,10 @@
 - **Files to create/modify:** `services/users/app/entrypoints/api/v1/dependencies.py`, `tests/users/unit/api/test_dependencies.py`
 - **Depends on:** T22, T23, T24, T25, T26, T27, T28, T29, T30, T31, T37
 
-- [ ] Add provider functions for every patient/appointments/eligibility/reconciliation use case, injecting the abstract dependencies already available.
-- [ ] Ensure each provider constructs the correct collaborator set (repository/account directory/appointments directory/reference generator/clock/batch size) without business logic.
-- [ ] Add tests overriding core dependencies and asserting each provider returns the concrete use-case type with expected behavior on a minimal call or attribute inspection.
-- [ ] Keep route-independent wiring in dependencies so API tests can override any abstraction.
+- [x] Add provider functions for every patient/appointments/eligibility/reconciliation use case, injecting the abstract dependencies already available.
+- [x] Ensure each provider constructs the correct collaborator set (repository/account directory/appointments directory/reference generator/clock/batch size) without business logic.
+- [x] Add tests overriding core dependencies and asserting each provider returns the concrete use-case type with expected behavior on a minimal call or attribute inspection.
+- [x] Keep route-independent wiring in dependencies so API tests can override any abstraction.
 
 **Done when:** `pytest tests/users/unit/api/test_dependencies.py -q` passes.
 

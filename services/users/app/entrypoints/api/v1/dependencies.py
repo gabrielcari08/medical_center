@@ -10,6 +10,51 @@ from fastapi import Depends, Header
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from sqlalchemy.orm import Session
 
+from services.users.app.application.use_cases.patient.change_patient_dni_use_case import (
+    ChangePatientDniUseCase,
+)
+from services.users.app.application.use_cases.patient.deactivate_patient_use_case import (
+    DeactivatePatientUseCase,
+)
+from services.users.app.application.use_cases.patient.get_own_appointments_use_case import (
+    GetOwnAppointmentsUseCase,
+)
+from services.users.app.application.use_cases.patient.get_own_patient_use_case import (
+    GetOwnPatientUseCase,
+)
+from services.users.app.application.use_cases.patient.get_patient_appointments_use_case import (
+    GetPatientAppointmentsUseCase,
+)
+from services.users.app.application.use_cases.patient.get_patient_eligibility_use_case import (
+    GetPatientEligibilityUseCase,
+)
+from services.users.app.application.use_cases.patient.get_patient_use_case import (
+    GetPatientUseCase,
+)
+from services.users.app.application.use_cases.patient.link_account_use_case import (
+    LinkAccountUseCase,
+)
+from services.users.app.application.use_cases.patient.list_patients_use_case import (
+    ListPatientsUseCase,
+)
+from services.users.app.application.use_cases.patient.reactivate_patient_use_case import (
+    ReactivatePatientUseCase,
+)
+from services.users.app.application.use_cases.patient.reconcile_account_links_use_case import (
+    ReconcileAccountLinksUseCase,
+)
+from services.users.app.application.use_cases.patient.register_patient_use_case import (
+    RegisterPatientUseCase,
+)
+from services.users.app.application.use_cases.patient.search_patients_use_case import (
+    SearchPatientsUseCase,
+)
+from services.users.app.application.use_cases.patient.unlink_account_use_case import (
+    UnlinkAccountUseCase,
+)
+from services.users.app.application.use_cases.patient.update_patient_use_case import (
+    UpdatePatientUseCase,
+)
 from services.users.app.config import Settings
 from services.users.app.domain.entities.patient import Role
 from services.users.app.domain.exceptions.access_exceptions import (
@@ -196,3 +241,155 @@ def get_reference_generator() -> OpaqueReferenceGenerator:
 def get_clock() -> Clock:
     """Construye el reloj del sistema basado en UTC."""
     return SystemClock()
+
+
+def get_register_patient_use_case(
+    patient_repository: Annotated[PatientRepository, Depends(get_patient_repository)],
+    account_directory: Annotated[AccountDirectory, Depends(get_account_directory)],
+    reference_generator: Annotated[
+        OpaqueReferenceGenerator,
+        Depends(get_reference_generator),
+    ],
+) -> RegisterPatientUseCase:
+    """Proveedor del caso de uso de registro de pacientes."""
+    return RegisterPatientUseCase(
+        patient_repository,
+        account_directory,
+        reference_generator,
+    )
+
+
+def get_patient_use_case(
+    patient_repository: Annotated[PatientRepository, Depends(get_patient_repository)],
+) -> GetPatientUseCase:
+    """Proveedor del caso de uso de consulta de paciente por identificador."""
+    return GetPatientUseCase(patient_repository)
+
+
+def get_own_patient_use_case(
+    patient_repository: Annotated[PatientRepository, Depends(get_patient_repository)],
+    account_directory: Annotated[AccountDirectory, Depends(get_account_directory)],
+) -> GetOwnPatientUseCase:
+    """Proveedor del caso de uso de autoconsulta de paciente."""
+    return GetOwnPatientUseCase(patient_repository, account_directory)
+
+
+def get_search_patients_use_case(
+    patient_repository: Annotated[PatientRepository, Depends(get_patient_repository)],
+) -> SearchPatientsUseCase:
+    """Proveedor del caso de uso de búsqueda de pacientes."""
+    return SearchPatientsUseCase(patient_repository)
+
+
+def get_list_patients_use_case(
+    patient_repository: Annotated[PatientRepository, Depends(get_patient_repository)],
+) -> ListPatientsUseCase:
+    """Proveedor del caso de uso de listado de pacientes."""
+    return ListPatientsUseCase(patient_repository)
+
+
+def get_update_patient_use_case(
+    patient_repository: Annotated[PatientRepository, Depends(get_patient_repository)],
+    clock: Annotated[Clock, Depends(get_clock)],
+) -> UpdatePatientUseCase:
+    """Proveedor del caso de uso de modificación parcial de pacientes."""
+    return UpdatePatientUseCase(patient_repository, clock)
+
+
+def get_change_patient_dni_use_case(
+    patient_repository: Annotated[PatientRepository, Depends(get_patient_repository)],
+    clock: Annotated[Clock, Depends(get_clock)],
+) -> ChangePatientDniUseCase:
+    """Proveedor del caso de uso de cambio administrativo de DNI."""
+    return ChangePatientDniUseCase(patient_repository, clock)
+
+
+def get_deactivate_patient_use_case(
+    patient_repository: Annotated[PatientRepository, Depends(get_patient_repository)],
+    clock: Annotated[Clock, Depends(get_clock)],
+) -> DeactivatePatientUseCase:
+    """Proveedor del caso de uso de desactivación de pacientes."""
+    return DeactivatePatientUseCase(patient_repository, clock)
+
+
+def get_reactivate_patient_use_case(
+    patient_repository: Annotated[PatientRepository, Depends(get_patient_repository)],
+    clock: Annotated[Clock, Depends(get_clock)],
+) -> ReactivatePatientUseCase:
+    """Proveedor del caso de uso de reactivación de pacientes."""
+    return ReactivatePatientUseCase(patient_repository, clock)
+
+
+def get_link_account_use_case(
+    patient_repository: Annotated[PatientRepository, Depends(get_patient_repository)],
+    account_directory: Annotated[AccountDirectory, Depends(get_account_directory)],
+    reference_generator: Annotated[
+        OpaqueReferenceGenerator,
+        Depends(get_reference_generator),
+    ],
+    clock: Annotated[Clock, Depends(get_clock)],
+) -> LinkAccountUseCase:
+    """Proveedor del caso de uso de vinculación de cuenta."""
+    return LinkAccountUseCase(
+        patient_repository,
+        account_directory,
+        reference_generator,
+        clock,
+    )
+
+
+def get_unlink_account_use_case(
+    patient_repository: Annotated[PatientRepository, Depends(get_patient_repository)],
+    clock: Annotated[Clock, Depends(get_clock)],
+) -> UnlinkAccountUseCase:
+    """Proveedor del caso de uso de desvinculación de cuenta."""
+    return UnlinkAccountUseCase(patient_repository, clock)
+
+
+def get_patient_appointments_use_case(
+    patient_repository: Annotated[PatientRepository, Depends(get_patient_repository)],
+    appointments_directory: Annotated[
+        AppointmentsDirectory,
+        Depends(get_appointments_directory),
+    ],
+) -> GetPatientAppointmentsUseCase:
+    """Proveedor del caso de uso de citas de un paciente por identificador."""
+    return GetPatientAppointmentsUseCase(patient_repository, appointments_directory)
+
+
+def get_own_appointments_use_case(
+    patient_repository: Annotated[PatientRepository, Depends(get_patient_repository)],
+    account_directory: Annotated[AccountDirectory, Depends(get_account_directory)],
+    appointments_directory: Annotated[
+        AppointmentsDirectory,
+        Depends(get_appointments_directory),
+    ],
+) -> GetOwnAppointmentsUseCase:
+    """Proveedor del caso de uso de citas del paciente autenticado."""
+    return GetOwnAppointmentsUseCase(
+        patient_repository,
+        account_directory,
+        appointments_directory,
+    )
+
+
+def get_patient_eligibility_use_case(
+    patient_repository: Annotated[PatientRepository, Depends(get_patient_repository)],
+) -> GetPatientEligibilityUseCase:
+    """Proveedor del caso de uso de elegibilidad interna de pacientes."""
+    return GetPatientEligibilityUseCase(patient_repository)
+
+
+def get_reconcile_account_links_use_case(
+    patient_repository: Annotated[PatientRepository, Depends(get_patient_repository)],
+    account_directory: Annotated[AccountDirectory, Depends(get_account_directory)],
+    clock: Annotated[Clock, Depends(get_clock)],
+    settings: Annotated[Settings, Depends(get_settings)],
+) -> ReconcileAccountLinksUseCase:
+    """Proveedor del caso de uso de reconciliación de vínculos."""
+    return ReconcileAccountLinksUseCase(
+        patient_repository,
+        account_directory,
+        clock,
+        settings.reconciliation_batch_size,
+    )

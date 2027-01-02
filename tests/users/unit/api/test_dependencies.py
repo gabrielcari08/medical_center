@@ -11,6 +11,51 @@ from fastapi import Depends, FastAPI
 from fastapi.security import HTTPAuthorizationCredentials
 from fastapi.testclient import TestClient
 
+from services.users.app.application.use_cases.patient.change_patient_dni_use_case import (
+    ChangePatientDniUseCase,
+)
+from services.users.app.application.use_cases.patient.deactivate_patient_use_case import (
+    DeactivatePatientUseCase,
+)
+from services.users.app.application.use_cases.patient.get_own_appointments_use_case import (
+    GetOwnAppointmentsUseCase,
+)
+from services.users.app.application.use_cases.patient.get_own_patient_use_case import (
+    GetOwnPatientUseCase,
+)
+from services.users.app.application.use_cases.patient.get_patient_appointments_use_case import (
+    GetPatientAppointmentsUseCase,
+)
+from services.users.app.application.use_cases.patient.get_patient_eligibility_use_case import (
+    GetPatientEligibilityUseCase,
+)
+from services.users.app.application.use_cases.patient.get_patient_use_case import (
+    GetPatientUseCase,
+)
+from services.users.app.application.use_cases.patient.link_account_use_case import (
+    LinkAccountUseCase,
+)
+from services.users.app.application.use_cases.patient.list_patients_use_case import (
+    ListPatientsUseCase,
+)
+from services.users.app.application.use_cases.patient.reactivate_patient_use_case import (
+    ReactivatePatientUseCase,
+)
+from services.users.app.application.use_cases.patient.reconcile_account_links_use_case import (
+    ReconcileAccountLinksUseCase,
+)
+from services.users.app.application.use_cases.patient.register_patient_use_case import (
+    RegisterPatientUseCase,
+)
+from services.users.app.application.use_cases.patient.search_patients_use_case import (
+    SearchPatientsUseCase,
+)
+from services.users.app.application.use_cases.patient.unlink_account_use_case import (
+    UnlinkAccountUseCase,
+)
+from services.users.app.application.use_cases.patient.update_patient_use_case import (
+    UpdatePatientUseCase,
+)
 from services.users.app.config import Settings
 from services.users.app.domain.entities.patient import Role
 from services.users.app.domain.exceptions.access_exceptions import (
@@ -36,7 +81,14 @@ from services.users.app.infrastructure.services.secrets_reference_generator impo
 )
 from services.users.app.infrastructure.services.system_clock import SystemClock
 from services.users.app.main import create_app
-from tests.users.conftest import FakeTokenVerifier
+from tests.users.conftest import (
+    FakeAccountDirectory,
+    FakeAppointmentsDirectory,
+    FakeOpaqueReferenceGenerator,
+    FakeTokenVerifier,
+    FixedClock,
+    InMemoryPatientRepository,
+)
 
 SECRET_JWT = "dependency-test-jwt-secret-with-at-least-32-characters"
 INTERNAL_TOKEN = "dependency-test-internal-service-token-with-at-least-32-characters"
@@ -464,3 +516,129 @@ def test_require_internal_service_token_directly_rejects_invalid_values() -> Non
     for header_token in (None, "", "wrong-token"):
         with pytest.raises(InvalidInternalServiceTokenException):
             dependencies.require_internal_service_token(header_token, settings)
+
+
+def test_use_case_providers_return_concrete_use_cases_with_injected_fakes() -> None:
+    patient_repository = InMemoryPatientRepository()
+    account_directory = FakeAccountDirectory()
+    appointments_directory = FakeAppointmentsDirectory()
+    reference_generator = FakeOpaqueReferenceGenerator()
+    clock = FixedClock()
+    settings = _make_settings(reconciliation_batch_size=37)
+
+    register_patient = dependencies.get_register_patient_use_case(
+        patient_repository,
+        account_directory,
+        reference_generator,
+    )
+    assert isinstance(register_patient, RegisterPatientUseCase)
+    assert register_patient._patient_repository is patient_repository
+    assert register_patient._account_directory is account_directory
+    assert register_patient._reference_generator is reference_generator
+
+    get_patient = dependencies.get_patient_use_case(patient_repository)
+    assert isinstance(get_patient, GetPatientUseCase)
+    assert get_patient._patient_repository is patient_repository
+
+    get_own_patient = dependencies.get_own_patient_use_case(
+        patient_repository,
+        account_directory,
+    )
+    assert isinstance(get_own_patient, GetOwnPatientUseCase)
+    assert get_own_patient._patient_repository is patient_repository
+    assert get_own_patient._account_directory is account_directory
+
+    search_patients = dependencies.get_search_patients_use_case(patient_repository)
+    assert isinstance(search_patients, SearchPatientsUseCase)
+    assert search_patients._patient_repository is patient_repository
+
+    list_patients = dependencies.get_list_patients_use_case(patient_repository)
+    assert isinstance(list_patients, ListPatientsUseCase)
+    assert list_patients._patient_repository is patient_repository
+    assert list_patients.execute(include_inactive=False) == []
+
+    update_patient = dependencies.get_update_patient_use_case(
+        patient_repository,
+        clock,
+    )
+    assert isinstance(update_patient, UpdatePatientUseCase)
+    assert update_patient._patient_repository is patient_repository
+    assert update_patient._clock is clock
+
+    change_dni = dependencies.get_change_patient_dni_use_case(
+        patient_repository,
+        clock,
+    )
+    assert isinstance(change_dni, ChangePatientDniUseCase)
+    assert change_dni._patient_repository is patient_repository
+    assert change_dni._clock is clock
+
+    deactivate_patient = dependencies.get_deactivate_patient_use_case(
+        patient_repository,
+        clock,
+    )
+    assert isinstance(deactivate_patient, DeactivatePatientUseCase)
+    assert deactivate_patient._patient_repository is patient_repository
+    assert deactivate_patient._clock is clock
+
+    reactivate_patient = dependencies.get_reactivate_patient_use_case(
+        patient_repository,
+        clock,
+    )
+    assert isinstance(reactivate_patient, ReactivatePatientUseCase)
+    assert reactivate_patient._patient_repository is patient_repository
+    assert reactivate_patient._clock is clock
+
+    link_account = dependencies.get_link_account_use_case(
+        patient_repository,
+        account_directory,
+        reference_generator,
+        clock,
+    )
+    assert isinstance(link_account, LinkAccountUseCase)
+    assert link_account._patient_repository is patient_repository
+    assert link_account._account_directory is account_directory
+    assert link_account._reference_generator is reference_generator
+    assert link_account._clock is clock
+
+    unlink_account = dependencies.get_unlink_account_use_case(
+        patient_repository,
+        clock,
+    )
+    assert isinstance(unlink_account, UnlinkAccountUseCase)
+    assert unlink_account._patient_repository is patient_repository
+    assert unlink_account._clock is clock
+
+    patient_appointments = dependencies.get_patient_appointments_use_case(
+        patient_repository,
+        appointments_directory,
+    )
+    assert isinstance(patient_appointments, GetPatientAppointmentsUseCase)
+    assert patient_appointments._patient_repository is patient_repository
+    assert patient_appointments._appointments_directory is appointments_directory
+
+    own_appointments = dependencies.get_own_appointments_use_case(
+        patient_repository,
+        account_directory,
+        appointments_directory,
+    )
+    assert isinstance(own_appointments, GetOwnAppointmentsUseCase)
+    assert own_appointments._patient_repository is patient_repository
+    assert own_appointments._account_directory is account_directory
+    assert own_appointments._appointments_directory is appointments_directory
+
+    eligibility = dependencies.get_patient_eligibility_use_case(patient_repository)
+    assert isinstance(eligibility, GetPatientEligibilityUseCase)
+    assert eligibility._patient_repository is patient_repository
+
+    reconcile = dependencies.get_reconcile_account_links_use_case(
+        patient_repository,
+        account_directory,
+        clock,
+        settings,
+    )
+    assert isinstance(reconcile, ReconcileAccountLinksUseCase)
+    assert reconcile._patient_repository is patient_repository
+    assert reconcile._account_directory is account_directory
+    assert reconcile._clock is clock
+    assert reconcile._batch_size == 37
