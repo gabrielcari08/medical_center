@@ -535,10 +535,10 @@
 - **Files to create/modify:** `services/users/app/main.py`, `services/users/app/entrypoints/__init__.py`, `services/users/app/entrypoints/api/__init__.py`, `services/users/app/entrypoints/api/v1/__init__.py`, `services/users/app/entrypoints/api/v1/error_handlers.py`, `tests/users/unit/api/test_error_handlers.py`
 - **Depends on:** T04, T08
 
-- [ ] Create FastAPI app factory in `main.py` and `/health` returning `200 {"status":"ok"}`.
-- [ ] Implement uniform error envelope matching auth (`error.code/message/details`), sanitized validation details (field/type/message only, never values), and generic 500 without stack traces/secrets.
-- [ ] Map all section 3.6 domain/integration/access exceptions to exact statuses/codes, including both patient-not-linked exceptions, invalid account link, state conflicts, link conflicts, and 503 dependency codes.
-- [ ] Add tests for health, every mapping, validation envelope with canary value absent, and unhandled exception generic envelope.
+- [x] Create FastAPI app factory in `main.py` and `/health` returning `200 {"status":"ok"}`.
+- [x] Implement uniform error envelope matching auth (`error.code/message/details`), sanitized validation details (field/type/message only, never values), and generic 500 without stack traces/secrets.
+- [x] Map all section 3.6 domain/integration/access exceptions to exact statuses/codes, including both patient-not-linked exceptions, invalid account link, state conflicts, link conflicts, and 503 dependency codes.
+- [x] Add tests for health, every mapping, validation envelope with canary value absent, and unhandled exception generic envelope.
 
 **Done when:** `pytest tests/users/unit/api/test_error_handlers.py -q` passes.
 
