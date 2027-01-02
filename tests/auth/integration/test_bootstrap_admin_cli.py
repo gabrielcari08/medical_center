@@ -12,7 +12,11 @@ from app.infrastructure.repositories.postgres_user_repository import PostgresUse
 from app.infrastructure.services.argon2_password_hasher import Argon2PasswordHasher
 from sqlalchemy.orm import Session, sessionmaker
 
-from tests.auth.integration.conftest import SERVICES_AUTH_ROOT, TEST_JWT_SECRET
+from tests.auth.integration.conftest import (
+    SERVICES_AUTH_ROOT,
+    TEST_INTERNAL_SERVICE_TOKEN,
+    TEST_JWT_SECRET,
+)
 from tests.auth.integration.conftest import TestDatabase as IntegrationDatabase
 
 pytestmark = pytest.mark.integration
@@ -32,6 +36,7 @@ def _run_bootstrap_cli(
             "AUTH_DB_HOST": database.host,
             "AUTH_DB_PORT": str(database.port),
             "AUTH_JWT_SECRET": TEST_JWT_SECRET,
+            "INTERNAL_SERVICE_TOKEN": TEST_INTERNAL_SERVICE_TOKEN,
             "AUTH_BOOTSTRAP_ADMIN_EMAIL": email,
             "AUTH_BOOTSTRAP_ADMIN_PASSWORD": password,
         }

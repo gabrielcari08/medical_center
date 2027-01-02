@@ -33,6 +33,7 @@ from fastapi.security import HTTPAuthorizationCredentials
 from fastapi.testclient import TestClient
 
 from tests.auth.conftest import (
+    TEST_INTERNAL_SERVICE_TOKEN,
     FakePasswordHasher,
     FakeTokenService,
     InMemoryUserRepository,
@@ -46,6 +47,7 @@ def _make_settings() -> Settings:
         db_user="auth_service",
         db_password="db-password",
         jwt_secret=SECRET_JWT,
+        internal_service_token=TEST_INTERNAL_SERVICE_TOKEN,
     )
 
 
@@ -98,6 +100,7 @@ def test_get_settings_loads_auth_environment(monkeypatch: pytest.MonkeyPatch) ->
     monkeypatch.setenv("AUTH_DB_HOST", "db.internal")
     monkeypatch.setenv("AUTH_DB_PORT", "6543")
     monkeypatch.setenv("AUTH_JWT_SECRET", SECRET_JWT)
+    monkeypatch.setenv("INTERNAL_SERVICE_TOKEN", TEST_INTERNAL_SERVICE_TOKEN)
 
     settings = dependencies.get_settings()
 
@@ -106,6 +109,10 @@ def test_get_settings_loads_auth_environment(monkeypatch: pytest.MonkeyPatch) ->
     assert settings.db_host == "db.internal"
     assert settings.db_port == 6543
     assert settings.jwt_secret.get_secret_value() == SECRET_JWT
+    assert (
+        settings.internal_service_token.get_secret_value()
+        == TEST_INTERNAL_SERVICE_TOKEN
+    )
 
 
 def test_get_db_session_commits_closes_and_disposes_on_success(

@@ -476,11 +476,11 @@
 - **Files to create/modify:** `services/auth/app/config.py`, `tests/auth/unit/infrastructure/test_settings.py`, `tests/auth/conftest.py`, `tests/auth/integration/conftest.py`
 - **Depends on:** T02
 
-- [ ] Add required `internal_service_token: SecretStr` to auth `Settings`, read via explicit alias `INTERNAL_SERVICE_TOKEN`, min 32 chars, reject `change_me`, no repr/log leak.
-- [ ] Keep existing auth DB/JWT/bootstrap settings and fixed values unchanged.
-- [ ] Update auth test environment fixtures/settings helpers to provide a valid test internal token without adding it to tracked env files.
-- [ ] Add tests for missing/short/placeholder token, valid load, and redaction.
-- [ ] Run existing auth unit tests to ensure no regression.
+- [x] Add required `internal_service_token: SecretStr` to auth `Settings`, read via explicit alias `INTERNAL_SERVICE_TOKEN`, min 32 chars, reject `change_me`, no repr/log leak.
+- [x] Keep existing auth DB/JWT/bootstrap settings and fixed values unchanged.
+- [x] Update auth test environment fixtures/settings helpers to provide a valid test internal token without adding it to tracked env files.
+- [x] Add tests for missing/short/placeholder token, valid load, and redaction.
+- [x] Run existing auth unit tests to ensure no regression.
 
 **Done when:** `pytest tests/auth/unit -q` passes.
 

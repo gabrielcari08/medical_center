@@ -17,6 +17,7 @@ from pydantic import ValidationError
 VALID_DB_USER = "auth_service"
 VALID_DB_PASSWORD = "db-secret-canary-123"
 VALID_JWT_SECRET = "jwt-secret-canary-with-at-least-32-characters"
+VALID_INTERNAL_SERVICE_TOKEN = "internal-token-canary-with-at-least-32-characters"
 VALID_ADMIN_EMAIL = "admin@medical-center.example"
 VALID_ADMIN_PASSWORD = "AdminPass1"
 
@@ -31,6 +32,7 @@ def clear_auth_environment(monkeypatch: pytest.MonkeyPatch) -> None:
         "AUTH_JWT_SECRET",
         "AUTH_BOOTSTRAP_ADMIN_EMAIL",
         "AUTH_BOOTSTRAP_ADMIN_PASSWORD",
+        "INTERNAL_SERVICE_TOKEN",
     ):
         monkeypatch.delenv(variable, raising=False)
 
@@ -40,6 +42,7 @@ def make_settings(**overrides: object) -> Settings:
         "db_user": VALID_DB_USER,
         "db_password": VALID_DB_PASSWORD,
         "jwt_secret": VALID_JWT_SECRET,
+        "internal_service_token": VALID_INTERNAL_SERVICE_TOKEN,
     }
     values.update(overrides)
     return Settings(**values)
@@ -53,6 +56,10 @@ def test_valid_settings_use_documented_defaults() -> None:
     assert settings.db_host == "postgres"
     assert settings.db_port == 5432
     assert settings.jwt_secret.get_secret_value() == VALID_JWT_SECRET
+    assert (
+        settings.internal_service_token.get_secret_value()
+        == VALID_INTERNAL_SERVICE_TOKEN
+    )
 
 
 def test_fixed_constants_are_not_configurable_through_settings() -> None:
@@ -69,7 +76,16 @@ def test_fixed_constants_are_not_configurable_through_settings() -> None:
         "db_host",
         "db_port",
         "jwt_secret",
+        "internal_service_token",
     }
+
+
+def test_internal_service_token_uses_explicit_alias() -> None:
+    settings = make_settings()
+
+    assert type(settings).model_fields["internal_service_token"].alias == (
+        "INTERNAL_SERVICE_TOKEN"
+    )
 
 
 def test_settings_load_from_environment(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -78,6 +94,10 @@ def test_settings_load_from_environment(monkeypatch: pytest.MonkeyPatch) -> None
     monkeypatch.setenv("AUTH_DB_HOST", "db.internal")
     monkeypatch.setenv("AUTH_DB_PORT", "6543")
     monkeypatch.setenv("AUTH_JWT_SECRET", "env-jwt-secret-that-is-long-enough-1234")
+    monkeypatch.setenv(
+        "INTERNAL_SERVICE_TOKEN",
+        "env-internal-token-that-is-long-enough-1234",
+    )
 
     settings = Settings()
 
@@ -86,6 +106,10 @@ def test_settings_load_from_environment(monkeypatch: pytest.MonkeyPatch) -> None
     assert settings.db_host == "db.internal"
     assert settings.db_port == 6543
     assert settings.jwt_secret.get_secret_value() == "env-jwt-secret-that-is-long-enough-1234"
+    assert (
+        settings.internal_service_token.get_secret_value()
+        == "env-internal-token-that-is-long-enough-1234"
+    )
 
 
 def test_database_url_uses_psycopg_and_encodes_credentials() -> None:
@@ -101,19 +125,26 @@ def test_database_url_uses_psycopg_and_encodes_credentials() -> None:
     )
 
 
-@pytest.mark.parametrize("missing_field", ["db_user", "db_password", "jwt_secret"])
+@pytest.mark.parametrize(
+    "missing_field",
+    ["db_user", "db_password", "jwt_secret", "internal_service_token"],
+)
 def test_missing_required_field_is_rejected(missing_field: str) -> None:
     values: dict[str, object] = {
         "db_user": VALID_DB_USER,
         "db_password": VALID_DB_PASSWORD,
         "jwt_secret": VALID_JWT_SECRET,
+        "internal_service_token": VALID_INTERNAL_SERVICE_TOKEN,
     }
     values.pop(missing_field)
 
     with pytest.raises(ValidationError) as error_info:
         Settings(**values)
 
-    assert any(error["loc"] == (missing_field,) for error in error_info.value.errors())
+    expected_loc = {
+        "internal_service_token": "INTERNAL_SERVICE_TOKEN",
+    }.get(missing_field, missing_field)
+    assert any(error["loc"] == (expected_loc,) for error in error_info.value.errors())
 
 
 def test_missing_environment_variables_are_rejected(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -123,7 +154,9 @@ def test_missing_environment_variables_are_rejected(monkeypatch: pytest.MonkeyPa
         Settings()
 
     error_fields = {error["loc"][0] for error in error_info.value.errors()}
-    assert {"db_password", "jwt_secret"}.issubset(error_fields)
+    assert {"db_password", "jwt_secret", "INTERNAL_SERVICE_TOKEN"}.issubset(
+        error_fields
+    )
 
 
 @pytest.mark.parametrize("field_name", ["db_user", "db_host"])
@@ -160,6 +193,24 @@ def test_jwt_secret_with_exactly_32_characters_is_accepted() -> None:
     assert settings.jwt_secret.get_secret_value() == "x" * 32
 
 
+def test_short_internal_service_token_is_rejected() -> None:
+    with pytest.raises(ValidationError):
+        make_settings(internal_service_token="x" * 31)
+
+
+def test_placeholder_internal_service_token_is_rejected() -> None:
+    with pytest.raises(ValidationError):
+        make_settings(
+            internal_service_token="change_me_internal_service_token_minimum_32_characters"
+        )
+
+
+def test_internal_service_token_with_exactly_32_characters_is_accepted() -> None:
+    settings = make_settings(internal_service_token="y" * 32)
+
+    assert settings.internal_service_token.get_secret_value() == "y" * 32
+
+
 @pytest.mark.parametrize("port", [0, -1, 65536, "not-a-port"])
 def test_invalid_numeric_port_is_rejected(port: object) -> None:
     with pytest.raises(ValidationError):
@@ -181,8 +232,10 @@ def test_settings_repr_and_serialization_redact_secrets() -> None:
 
     assert VALID_DB_PASSWORD not in rendered
     assert VALID_JWT_SECRET not in rendered
+    assert VALID_INTERNAL_SERVICE_TOKEN not in rendered
     assert VALID_DB_PASSWORD not in json_output
     assert VALID_JWT_SECRET not in json_output
+    assert VALID_INTERNAL_SERVICE_TOKEN not in json_output
     assert "**********" in json_output
 
 

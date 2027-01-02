@@ -34,13 +34,21 @@ def _validate_password_policy(raw_value: str) -> None:
 class Settings(BaseSettings):
     """Configuración de ejecución del servicio de autenticación."""
 
-    model_config = SettingsConfigDict(env_prefix="AUTH_", extra="ignore")
+    model_config = SettingsConfigDict(
+        env_prefix="AUTH_",
+        extra="ignore",
+        populate_by_name=True,
+    )
 
     db_user: str = Field(min_length=1)
     db_password: SecretStr = Field(repr=False)
     db_host: str = Field(default="postgres", min_length=1)
     db_port: int = Field(default=5432, ge=1, le=65535)
     jwt_secret: SecretStr = Field(repr=False)
+    internal_service_token: SecretStr = Field(
+        alias="INTERNAL_SERVICE_TOKEN",
+        repr=False,
+    )
 
     @field_validator("db_user")
     @classmethod
@@ -72,6 +80,15 @@ class Settings(BaseSettings):
         _reject_placeholder("jwt_secret", raw_value)
         if len(raw_value) < 32:
             raise ValueError("jwt_secret must be at least 32 characters long")
+        return value
+
+    @field_validator("internal_service_token")
+    @classmethod
+    def validate_internal_service_token(cls, value: SecretStr) -> SecretStr:
+        raw_value = value.get_secret_value()
+        _reject_placeholder("internal_service_token", raw_value)
+        if len(raw_value) < 32:
+            raise ValueError("internal_service_token must be at least 32 characters long")
         return value
 
     @property

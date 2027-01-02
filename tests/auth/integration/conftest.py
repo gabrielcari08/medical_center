@@ -27,6 +27,9 @@ POSTGRES_IMAGE = "postgres:17-alpine"
 TEST_DB_USER = "auth_service"
 TEST_DB_NAME = "auth_db"
 TEST_JWT_SECRET = "integration-test-jwt-secret-with-at-least-32-characters"
+TEST_INTERNAL_SERVICE_TOKEN = (
+    "integration-test-internal-service-token-with-at-least-32-characters"
+)
 READY_TIMEOUT_SECONDS = 60.0
 
 MigrationCommand = Callable[[str, str], subprocess.CompletedProcess[str]]
@@ -212,6 +215,7 @@ def integration_settings(integration_postgres: TestDatabase) -> Settings:
         db_host=integration_postgres.host,
         db_port=integration_postgres.port,
         jwt_secret=TEST_JWT_SECRET,
+        internal_service_token=TEST_INTERNAL_SERVICE_TOKEN,
     )
 
 
@@ -275,6 +279,7 @@ def _run_alembic(
             "AUTH_DB_HOST": database.host,
             "AUTH_DB_PORT": str(database.port),
             "AUTH_JWT_SECRET": TEST_JWT_SECRET,
+            "INTERNAL_SERVICE_TOKEN": TEST_INTERNAL_SERVICE_TOKEN,
         }
     )
     return subprocess.run(

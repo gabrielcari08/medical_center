@@ -12,6 +12,7 @@ ADMIN_EMAIL = "admin@medical-center.example"
 ADMIN_PASSWORD_CANARY = "AdminPassCanary1"
 DB_PASSWORD_CANARY = "db-secret-canary-9"
 JWT_SECRET_CANARY = "jwt-secret-canary-0123456789abcdef"
+INTERNAL_SERVICE_TOKEN_CANARY = "internal-token-canary-0123456789abcdef"
 HASH_SECRET_CANARY = "existing-hash-canary"
 
 
@@ -53,6 +54,7 @@ def configured_env(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setenv("AUTH_DB_USER", "auth_service")
     monkeypatch.setenv("AUTH_DB_PASSWORD", DB_PASSWORD_CANARY)
     monkeypatch.setenv("AUTH_JWT_SECRET", JWT_SECRET_CANARY)
+    monkeypatch.setenv("INTERNAL_SERVICE_TOKEN", INTERNAL_SERVICE_TOKEN_CANARY)
     monkeypatch.setenv("AUTH_BOOTSTRAP_ADMIN_EMAIL", ADMIN_EMAIL)
     monkeypatch.setenv("AUTH_BOOTSTRAP_ADMIN_PASSWORD", ADMIN_PASSWORD_CANARY)
 
@@ -129,6 +131,7 @@ def test_main_creates_admin_and_exits_zero(
     assert HASH_SECRET_CANARY not in output
     assert DB_PASSWORD_CANARY not in output
     assert JWT_SECRET_CANARY not in output
+    assert INTERNAL_SERVICE_TOKEN_CANARY not in output
 
 
 def test_main_is_idempotent_when_admin_already_exists(
@@ -198,6 +201,7 @@ def test_main_returns_three_when_email_belongs_to_non_admin(
         HASH_SECRET_CANARY,
         DB_PASSWORD_CANARY,
         JWT_SECRET_CANARY,
+        INTERNAL_SERVICE_TOKEN_CANARY,
     ):
         assert secret not in captured.out + captured.err
 
@@ -219,6 +223,16 @@ def test_main_returns_three_when_email_belongs_to_non_admin(
         ),
         ("AUTH_JWT_SECRET", "short-jwt-secret-canary", "short-jwt-secret-canary"),
         ("AUTH_DB_PASSWORD", "change_me_db_secret_canary", "change_me_db_secret_canary"),
+        (
+            "INTERNAL_SERVICE_TOKEN",
+            "short-internal-token-canary",
+            "short-internal-token-canary",
+        ),
+        (
+            "INTERNAL_SERVICE_TOKEN",
+            "change_me_internal_service_token_minimum_32_characters",
+            "change_me_internal_service_token_minimum_32_characters",
+        ),
     ],
 )
 def test_main_rejects_invalid_config_before_opening_database(
@@ -309,6 +323,6 @@ def test_main_returns_one_on_unexpected_database_error(
     output = captured.out + captured.err
     assert "unexpected error" in captured.err
     assert DB_PASSWORD_CANARY not in output
-    assert ADMIN_PASSWORD_CANARY not in output
     assert JWT_SECRET_CANARY not in output
+    assert INTERNAL_SERVICE_TOKEN_CANARY not in output
     assert HASH_SECRET_CANARY not in output

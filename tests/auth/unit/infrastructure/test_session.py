@@ -7,6 +7,8 @@ from app.infrastructure.db.session import create_engine_and_session_factory
 from sqlalchemy.engine import Engine
 from sqlalchemy.orm import Session
 
+from tests.auth.conftest import TEST_INTERNAL_SERVICE_TOKEN
+
 DB_PASSWORD = "S3cret!Passw0rd?#"
 JWT_SECRET = "test-jwt-secret-with-at-least-32-characters"
 
@@ -18,6 +20,7 @@ def make_settings(**overrides: object) -> Settings:
         "db_host": "postgres",
         "db_port": 5432,
         "jwt_secret": JWT_SECRET,
+        "internal_service_token": TEST_INTERNAL_SERVICE_TOKEN,
     }
     values.update(overrides)
     return Settings(**values)

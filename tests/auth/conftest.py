@@ -16,6 +16,8 @@ from app.domain.repositories.user_repository import UserRepository
 from app.domain.services.password_hasher import PasswordHasher
 from app.domain.services.token_service import TokenPayload, TokenService
 
+TEST_INTERNAL_SERVICE_TOKEN = "test-internal-service-token-with-at-least-32-characters"
+
 
 class InMemoryUserRepository(UserRepository):
     """Repositorio en memoria con grabación de llamadas y escenarios configurables."""
