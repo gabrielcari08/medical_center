@@ -506,10 +506,10 @@
 - **Files to create/modify:** `services/auth/app/domain/exceptions/internal_exceptions.py`, `services/auth/app/domain/exceptions/__init__.py`, `services/auth/app/entrypoints/api/v1/dependencies.py`, `services/auth/app/entrypoints/api/v1/error_handlers.py`, `services/auth/app/entrypoints/api/v1/routes/internal_router.py`, `services/auth/app/entrypoints/api/v1/routes/__init__.py`, `services/auth/app/main.py`, `tests/auth/unit/api/test_internal_accounts_api.py`
 - **Depends on:** T33
 
-- [ ] Add `InvalidInternalServiceTokenException` and map it to `401 INVALID_INTERNAL_TOKEN` in the auth error handlers without changing existing mappings.
-- [ ] Add `require_internal_service_token` dependency reading `X-Internal-Service-Token`, rejecting missing/empty, comparing constant-time with configured secret; no user-JWT fallback.
-- [ ] Expose `POST /api/v1/auth/internal/accounts/lookup` with DTO/use case returning `{"accounts":[{"id","role"}]}` and mount unit router in `main.py`.
-- [ ] Add API tests for 200 found/missing/empty, 401 missing/wrong token, 422 invalid fields/batch, user JWT rejected, and no email/hash/credential fields.
+- [x] Add `InvalidInternalServiceTokenException` and map it to `401 INVALID_INTERNAL_TOKEN` in the auth error handlers without changing existing mappings.
+- [x] Add `require_internal_service_token` dependency reading `X-Internal-Service-Token`, rejecting missing/empty, comparing constant-time with configured secret; no user-JWT fallback.
+- [x] Expose `POST /api/v1/auth/internal/accounts/lookup` with DTO/use case returning `{"accounts":[{"id","role"}]}` and mount unit router in `main.py`.
+- [x] Add API tests for 200 found/missing/empty, 401 missing/wrong token, 422 invalid fields/batch, user JWT rejected, and no email/hash/credential fields.
 
 **Done when:** `pytest tests/auth/unit/api/test_internal_accounts_api.py -q` and `pytest tests/auth/unit -q` pass.
 

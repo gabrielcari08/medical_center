@@ -14,6 +14,9 @@ from app.domain.exceptions.auth_exceptions import (
     InvalidTokenException,
     TokenExpiredException,
 )
+from app.domain.exceptions.internal_exceptions import (
+    InvalidInternalServiceTokenException,
+)
 from app.domain.exceptions.user_exceptions import (
     DuplicateEmailException,
     LastAdminProtectionException,
@@ -28,6 +31,11 @@ DOMAIN_ERROR_MAPPINGS: dict[type[Exception], DomainErrorMapping] = {
     InvalidCredentialsException: (401, "INVALID_CREDENTIALS", "Invalid email or password"),
     InvalidTokenException: (401, "INVALID_TOKEN", "Invalid or missing authentication token"),
     TokenExpiredException: (401, "TOKEN_EXPIRED", "Token has expired"),
+    InvalidInternalServiceTokenException: (
+        401,
+        "INVALID_INTERNAL_TOKEN",
+        "Invalid or missing internal service token",
+    ),
     ForbiddenException: (403, "FORBIDDEN", "You do not have permission to perform this action"),
     SelfRoleChangeException: (
         409,

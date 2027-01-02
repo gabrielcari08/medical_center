@@ -2,10 +2,11 @@
 
 from __future__ import annotations
 
+import hmac
 from collections.abc import Iterator
 from typing import Annotated
 
-from fastapi import Depends
+from fastapi import Depends, Header
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from sqlalchemy.orm import Session
 
@@ -16,11 +17,15 @@ from app.application.use_cases.user import (
     ListUsersUseCase,
     LoginUserUseCase,
     LogoutUseCase,
+    LookupAccountsUseCase,
     RegisterUserUseCase,
 )
 from app.config import Settings
 from app.domain.entities.user import Role
 from app.domain.exceptions.auth_exceptions import ForbiddenException, InvalidTokenException
+from app.domain.exceptions.internal_exceptions import (
+    InvalidInternalServiceTokenException,
+)
 from app.domain.repositories.user_repository import UserRepository
 from app.domain.services.password_hasher import PasswordHasher
 from app.domain.services.token_service import TokenPayload, TokenService
@@ -33,8 +38,11 @@ bearer_scheme = HTTPBearer(auto_error=False)
 
 
 def get_settings() -> Settings:
-    """Carga la configuración del servicio desde el entorno."""
+    """Carga la configuraci��n del servicio desde el entorno."""
     return Settings()
+
+
+_settings_dependency = Depends(get_settings)
 
 
 def get_db_session(
@@ -90,10 +98,29 @@ def get_current_token_payload(
 def require_admin(
     payload: Annotated[TokenPayload, Depends(get_current_token_payload)],
 ) -> TokenPayload:
-    """Autoriza únicamente cuando el rol del token es administrador."""
+    """Autoriza ǧnicamente cuando el rol del token es administrador."""
     if payload.role is not Role.ADMIN:
         raise ForbiddenException
     return payload
+
+
+def require_internal_service_token(
+    header_token: Annotated[
+        str | None,
+        Header(alias="X-Internal-Service-Token"),
+    ] = None,
+    settings: Settings = _settings_dependency,
+) -> None:
+    """Valida el token compartido de servicios internos sin aceptar JWT de usuario."""
+    if not header_token:
+        raise InvalidInternalServiceTokenException
+
+    expected_token = settings.internal_service_token.get_secret_value()
+    if not hmac.compare_digest(
+        header_token.encode("utf-8"),
+        expected_token.encode("utf-8"),
+    ):
+        raise InvalidInternalServiceTokenException
 
 
 def get_register_user_use_case(
@@ -143,5 +170,12 @@ def get_bootstrap_admin_use_case(
     user_repository: Annotated[UserRepository, Depends(get_user_repository)],
     password_hasher: Annotated[PasswordHasher, Depends(get_password_hasher)],
 ) -> BootstrapAdminUseCase:
-    """Proveedor del caso de uso de provisión del administrador inicial."""
+    """Proveedor del caso de uso de provisi��n del administrador inicial."""
     return BootstrapAdminUseCase(user_repository, password_hasher)
+
+
+def get_lookup_accounts_use_case(
+    user_repository: Annotated[UserRepository, Depends(get_user_repository)],
+) -> LookupAccountsUseCase:
+    """Proveedor del caso de uso de consulta interna de cuentas."""
+    return LookupAccountsUseCase(user_repository)
