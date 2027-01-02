@@ -578,10 +578,10 @@
 - **Files to create/modify:** `services/users/app/entrypoints/api/v1/routes/__init__.py`, `services/users/app/entrypoints/api/v1/routes/patient_router.py`, `services/users/app/main.py`, `tests/users/unit/api/test_patient_registration_api.py`
 - **Depends on:** T22, T36, T37, T38
 
-- [ ] Create `/api/v1/users/patients` router and `POST ""` protected by mutation staff guard, accepting `RegisterPatientInput` and returning `201 PatientOutput`.
-- [ ] Mount router in `main.py`; map domain errors through shared handlers without route-local business logic.
-- [ ] Add API tests with dependency overrides for admin/receptionist success, doctor/patient forbidden, unauthenticated invalid token, 409 duplicates, 422 malformed/unknown/extra/DNI/phone/email/DOB/empty-link, invalid account link, auth outage 503, and no persistence on failure.
-- [ ] Assert response shape/no internal account id and input values absent from validation error details.
+- [x] Create `/api/v1/users/patients` router and `POST ""` protected by mutation staff guard, accepting `RegisterPatientInput` and returning `201 PatientOutput`.
+- [x] Mount router in `main.py`; map domain errors through shared handlers without route-local business logic.
+- [x] Add API tests with dependency overrides for admin/receptionist success, doctor/patient forbidden, unauthenticated invalid token, 409 duplicates, 422 malformed/unknown/extra/DNI/phone/email/DOB/empty-link, invalid account link, auth outage 503, and no persistence on failure.
+- [x] Assert response shape/no internal account id and input values absent from validation error details.
 
 **Done when:** `pytest tests/users/unit/api/test_patient_registration_api.py -q` passes.
 
