@@ -520,11 +520,11 @@
 - **Files to create/modify:** `tests/auth/integration/test_internal_account_lookup.py`, `tests/auth/integration/conftest.py` (only if needed for internal token settings)
 - **Depends on:** T34
 
-- [ ] Use existing disposable auth PostgreSQL harness and migrated auth DB; never touch normal project volume.
-- [ ] Test `PostgresUserRepository.get_by_ids` against multiple real accounts and absent IDs.
-- [ ] Test the internal route with app wired to real repository/session for found, mixed, and empty IDs; assert only id/role returned and no sensitive fields.
-- [ ] Test missing/invalid service token rejected before DB access and no changes occur.
-- [ ] Keep credentials/token values out of logs and assertion messages.
+- [x] Use existing disposable auth PostgreSQL harness and migrated auth DB; never touch normal project volume.
+- [x] Test `PostgresUserRepository.get_by_ids` against multiple real accounts and absent IDs.
+- [x] Test the internal route with app wired to real repository/session for found, mixed, and empty IDs; assert only id/role returned and no sensitive fields.
+- [x] Test missing/invalid service token rejected before DB access and no changes occur.
+- [x] Keep credentials/token values out of logs and assertion messages.
 
 **Done when:** `pytest -m integration tests/auth/integration/test_internal_account_lookup.py -q` passes when Docker is available.
 

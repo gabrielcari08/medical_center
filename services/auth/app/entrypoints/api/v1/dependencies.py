@@ -38,7 +38,7 @@ bearer_scheme = HTTPBearer(auto_error=False)
 
 
 def get_settings() -> Settings:
-    """Carga la configuraci��n del servicio desde el entorno."""
+    """Carga la configuración del servicio desde el entorno."""
     return Settings()
 
 
@@ -170,7 +170,7 @@ def get_bootstrap_admin_use_case(
     user_repository: Annotated[UserRepository, Depends(get_user_repository)],
     password_hasher: Annotated[PasswordHasher, Depends(get_password_hasher)],
 ) -> BootstrapAdminUseCase:
-    """Proveedor del caso de uso de provisi��n del administrador inicial."""
+    """Proveedor del caso de uso de provisión del administrador inicial."""
     return BootstrapAdminUseCase(user_repository, password_hasher)
 
 

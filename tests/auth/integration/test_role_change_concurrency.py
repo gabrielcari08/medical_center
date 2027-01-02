@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import threading
 import time
+from collections.abc import Sequence
 from concurrent.futures import ThreadPoolExecutor
 
 import pytest
@@ -37,6 +38,9 @@ class PausingRepository(UserRepository):
 
     def get_by_id(self, user_id: int) -> User | None:
         return self._delegate.get_by_id(user_id)
+
+    def get_by_ids(self, user_ids: Sequence[int]) -> list[User]:
+        return self._delegate.get_by_ids(user_ids)
 
     def get_by_email(self, email: str) -> User | None:
         return self._delegate.get_by_email(email)
