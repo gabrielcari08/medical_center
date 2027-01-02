@@ -549,11 +549,11 @@
 - **Files to create/modify:** `services/users/app/entrypoints/api/v1/dependencies.py`, `tests/users/unit/api/test_dependencies.py`
 - **Depends on:** T03, T07, T10, T11, T13, T19, T20, T36
 
-- [ ] Implement settings, per-request DB session (begin/yield/commit/rollback/close/dispose on owned engine), repository, token verifier, clock, reference generator, auth/appointments directories.
-- [ ] Implement `get_current_token_payload` with HTTPBearer(auto_error=False): missing/non-Bearer/invalid/expired behavior through token verifier.
-- [ ] Implement role guards `require_admin`, `require_staff`, `require_mutation_staff`, `require_patient` using local `Role` claim values.
-- [ ] Implement `require_internal_service_token` reading the header and constant-time comparing configured token; user JWT cannot satisfy it.
-- [ ] Add tests with fakes/overrides for all guards, 401/403 behavior, internal token success/failure, DB session commit/rollback/close, and dependency object types.
+- [x] Implement settings, per-request DB session (begin/yield/commit/rollback/close/dispose on owned engine), repository, token verifier, clock, reference generator, auth/appointments directories.
+- [x] Implement `get_current_token_payload` with HTTPBearer(auto_error=False): missing/non-Bearer/invalid/expired behavior through token verifier.
+- [x] Implement role guards `require_admin`, `require_staff`, `require_mutation_staff`, `require_patient` using local `Role` claim values.
+- [x] Implement `require_internal_service_token` reading the header and constant-time comparing configured token; user JWT cannot satisfy it.
+- [x] Add tests with fakes/overrides for all guards, 401/403 behavior, internal token success/failure, DB session commit/rollback/close, and dependency object types.
 
 **Done when:** `pytest tests/users/unit/api/test_dependencies.py -q` passes.
 
